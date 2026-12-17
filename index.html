@@ -208,6 +208,10 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
 .pf .vers{stroke:var(--ink);stroke-width:2.2}.pf .zas{stroke:rgba(220,38,38,.8);stroke-width:2;stroke-dasharray:4 4}
 .pf .bandy{fill:rgba(250,190,0,.45);stroke:var(--ink);stroke-width:1.2}.pf .bandr{fill:rgba(220,38,38,.35);stroke:var(--ink);stroke-width:1.2}
 .pf .boxa{fill:rgba(234,88,12,.16);stroke:var(--ink);stroke-width:1.3}.pf .boxb{fill:rgba(37,99,235,.16);stroke:var(--ink);stroke-width:1.3}
+.ic{color:var(--ink);flex:none}
+.ic.big{display:block;width:60px;height:60px;margin:4px auto 0}
+.ic.sm{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+@media (max-width:600px){.ic.big{width:52px;height:52px}}
 </style>
 <section id="learn">
   <div id="stage"></div>
@@ -296,6 +300,75 @@ zeit:()=>{const X=y=>20+(y-1905)*11.2;let s=L(X(1905),96,X(1930),96,"rail");for(
 vergl:()=>{const box=(x,h,l)=>`<rect class="${x<160?"boxa":"boxb"}" x="${x}" y="14" width="140" height="132" rx="8"/>`+T(x+70,34,h,0,12.5)+l.map((t,i)=>T(x+10,58+i*20,t,"start",10.5)).join("");return box(12,"Heym: „Der Krieg“",["visionär, distanziert","Krieg = Riese, Monster","Personifikation","schrieb vor 1914","† 1912, kein Soldat"])+box(168,"Stramm: „Angststurm“",["hautnah, ein Soldat","Todesangst, Chaos","nur Wortfetzen","erlebte die Front","† 1915 gefallen"])}
 };
 const CELL=new Set([]);
+const PIC={
+stadt:'<path d="M2 22V10h6V4h7v6h7v12z" fill="currentColor"/><path d="M4.5 13h1.5v1.5H4.5zM4.5 17h1.5v1.5H4.5zM10 7h1.5v1.5H10zM10 11h1.5v1.5H10zM10 15h1.5v1.5H10zM17 13h1.5v1.5H17zM17 17h1.5v1.5H17zM12 18.5h2V22h-2z" fill="var(--bg)"/>',
+helm:'<path d="M3 16.5C3 10 7 6 12 6s9 4 9 10.5z" fill="currentColor"/><path d="M1.5 16.5h21v2.2h-21z" fill="currentColor"/><path d="M12 6v10.5" stroke="var(--bg)" stroke-width="1.3"/>',
+welt:'<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M12 3l-2 5 3 3-3 4 2 6" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 9.5c2.5 1 5 1 6.5.3M13.5 14c2.5-.8 5-.6 7 .3" fill="none" stroke="var(--bg)" stroke-width="1.2"/>',
+zug:'<rect x="5" y="2.5" width="14" height="15" rx="3" fill="currentColor"/><rect x="7.5" y="5" width="9" height="5" rx="1" fill="var(--bg)"/><circle cx="8.8" cy="13.8" r="1.3" fill="var(--bg)"/><circle cx="15.2" cy="13.8" r="1.3" fill="var(--bg)"/><path d="M8 17.5L5.5 22M16 17.5l2.5 4.5M7 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+person:'<circle cx="12" cy="4.5" r="2.6" fill="currentColor"/><path d="M8.5 8.5h7l1 7h-2.2L14 22h-4l-.3-6.5H7.5z" fill="currentColor"/>',
+menge:'<circle cx="5" cy="6" r="2" fill="currentColor"/><circle cx="12" cy="4.5" r="2.2" fill="currentColor"/><circle cx="19" cy="6" r="2" fill="currentColor"/><path d="M2.5 9h5l.7 6H6.6l-.3 6H3.7l-.3-6H1.8zM9.3 7.5h5.4l.8 6.5h-1.7l-.3 7.5h-3l-.3-7.5H8.5zM16.5 9h5l.7 6h-1.6l-.3 6h-2.6l-.3-6h-1.6z" fill="currentColor"/>',
+einsam:'<circle cx="6" cy="6" r="2.2" fill="currentColor"/><path d="M3.3 9.5h5.4l.8 6.5H7.8l-.3 6H4.5l-.3-6H2.5z" fill="currentColor"/><path d="M13 22V8h8v14z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 11h1.4v1.4H15zM17.8 11h1.4v1.4h-1.4zM15 14.5h1.4v1.4H15zM17.8 14.5h1.4v1.4h-1.4z" fill="currentColor"/>',
+herz:'<path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.3 3.5 7 3.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 2.7 0 5 2 5 5 0 4-3 7.5-10 12.5z" fill="currentColor"/>',
+auge:'<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="var(--bg)"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/>',
+farben:'<path d="M12 2.5C6.5 2.5 2 6.6 2 11.8c0 5 4 9.7 8.6 9.7 1.6 0 2-1 1.4-2.3-.8-1.6.2-3 1.8-3H17c2.8 0 5-2.2 5-5 0-4.8-4.5-8.7-10-8.7z" fill="currentColor"/><circle cx="7" cy="11" r="1.6" fill="var(--bg)"/><circle cx="9.5" cy="6.8" r="1.6" fill="var(--bg)"/><circle cx="14.8" cy="6.8" r="1.6" fill="var(--bg)"/><circle cx="17.6" cy="10.8" r="1.6" fill="var(--bg)"/>',
+uhr:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6v6.5l4 2.5" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/>',
+buch:'<path d="M2 4.5c3.5-1 7-.6 9.2 1.3V21c-2.2-1.7-5.7-2-9.2-1zM22 4.5c-3.5-1-7-.6-9.2 1.3V21c2.2-1.7 5.7-2 9.2-1z" fill="currentColor"/>',
+lupe:'<circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 15l6.5 6.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
+stift:'<path d="M15.5 3.5l5 5L9 20H4v-5z" fill="currentColor"/><path d="M13.5 5.5l5 5" stroke="var(--bg)" stroke-width="1.4"/><path d="M3 22h18" stroke="currentColor" stroke-width="1.8"/>',
+sonett:'<path d="M3 3.5h8M3 6h8M3 8.5h8M3 11h8M13 3.5h8M13 6h8M13 8.5h8M13 11h8M3 15h8M3 17.5h8M3 20h8M13 15h8M13 17.5h8M13 20h8" stroke="currentColor" stroke-width="1.6"/>',
+blitz:'<path d="M14 1.5L4 13.5h6.5L8.5 22.5 20 9.5h-6.8z" fill="currentColor"/>',
+kette:'<rect x="2" y="8.5" width="9" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="13" y="8.5" width="9" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 12h7" stroke="currentColor" stroke-width="2.4"/>',
+schere:'<circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 7.8L21 18M8.3 16.2L21 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+laut:'<path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+neu:'<path d="M12 1.5l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L12 15.6l-5.8 3.5 1.6-6.5L2.7 8.2l6.7-.5z" fill="currentColor"/><path d="M19 17v5M16.5 19.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+wieder:'<path d="M20 8.5A8.5 8.5 0 0 0 4.5 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 3v5h5z" fill="currentColor"/><path d="M4 15.5A8.5 8.5 0 0 0 19.5 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 21v-5h-5z" fill="currentColor"/>',
+fabrik:'<path d="M2 21V11l5 3v-3l5 3v-3l5 3V3h4v18z" fill="currentColor"/><path d="M5 17h2v2H5zM10 17h2v2h-2zM15 17h2v2h-2z" fill="var(--bg)"/>',
+tod:'<path d="M6 22V9a6 6 0 0 1 12 0v13z" fill="currentColor"/><path d="M12 9v8M9 12h6" stroke="var(--bg)" stroke-width="2"/>',
+turm:'<path d="M7 22l1.5-14H7V3h2v2h2V3h2v2h2V3h2v5h-1.5L17 22z" fill="currentColor"/><path d="M11 22v-4a1 1 0 0 1 2 0v4z" fill="var(--bg)"/>',
+abschied:'<path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10V3a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v9c0 4.5-3 8-7 8-3 0-5-2-6.5-4.5L2 13.5c-.8-1.3.9-2.7 2-1.6L7 14V7a1 1 0 0 1 2 0z" fill="currentColor"/>',
+ironie:'<circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.4" fill="var(--bg)"/><path d="M14 9.5h3" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 14.5q4.5 4 9 0" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"/>',
+angst:'<circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.6" fill="var(--bg)"/><circle cx="15.5" cy="9.5" r="1.6" fill="var(--bg)"/><ellipse cx="12" cy="16" rx="2.4" ry="3" fill="var(--bg)"/>',
+idee:'<path d="M12 2a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.4 1.2 2.4h6c0-1 .4-1.8 1.2-2.4A7 7 0 0 0 12 2z" fill="currentColor"/><path d="M9 19h6M10 22h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+gleich:'<path d="M4 9h16M4 15h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+feuer:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.3 3 2.5 3 0-3-1.5-5 0-9z" fill="currentColor"/>',
+plus:'<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'
+};
+const PICRULES=[
+[/Sonett|Quartett|Terzett|Zäsur|4 \+ 4/,"sonett"],
+[/Vorortbahnhof|Zug/,"zug"],
+[/Abschied/,"abschied"],
+[/Weltende|Weltunter/,"welt"],
+[/Städter|Großstadt|Stadt/,"stadt"],
+[/Punkt/,"angst"],
+[/Angststurm|Stramm/,"helm"],
+[/Der Krieg|Heym|Krieg/,"helm"],
+[/Farbe/,"farben"],
+[/Personifikation/,"person"],
+[/Metapher/,"auge"],
+[/Vergleich/,"gleich"],
+[/Hyperbel/,"plus"],
+[/Reihung/,"kette"],
+[/Ellipse/,"schere"],
+[/Neologismus/,"neu"],
+[/Lautmalerei/,"laut"],
+[/Wiederholung/,"wieder"],
+[/Gegensätze|Kontrast/,"ironie"],
+[/Rhythm/,"blitz"],
+[/Analyse|Einleitung|Schluss|Satzbau/,"lupe"],
+[/Anonymität/,"menge"],
+[/Technik/,"fabrik"],
+[/Zeitprobleme/,"fabrik"],
+[/Bedrohungen|Weltuntergangsmotive/,"welt"],
+[/Grundstimmung/,"angst"],
+[/Wann war|1910/,"uhr"],
+[/Woher kommt|Wort/,"buch"],
+[/Künsten/,"farben"],
+[/Ex-Press|Was ist Expressionismus|Wogegen/,"herz"],
+[/drei zentralen|S-K-W/,"idee"]
+];
+const DECKPIC={epo:"uhr",the:"stadt",spr:"stift",son:"sonett",ged:"buch",krieg:"helm",mer:"idee"};
+const icoOf=c=>{for(const [r,k] of PICRULES)if(r.test(c.q))return k;return DECKPIC[c.d]||"idee"};
+const icon=(k,cl)=>`<svg class="${cl||"ic"}" viewBox="0 0 24 24" aria-hidden="true">${PIC[k]||""}</svg>`;
 const pic=k=>S[k]?`<figure class="pf"><svg viewBox="0 0 320 160" role="img" aria-label="Abbildung">${S[k]()}</svg>${CELL.has(k)?`<figcaption>rot = vom Vater · blau = von der Mutter</figcaption>`:""}</figure>`:"";
 const IMG={};
 const D={epo:"Epoche",the:"Themen",spr:"Sprache",son:"Sonett & Analyse",ged:"Gedichte",krieg:"Heym & Stramm",mer:"Merksprüche"};
@@ -340,8 +413,8 @@ const C=[
 ["ged","„Städter“: Wer hat es geschrieben und was ist das Thema?","<strong>Alfred Wolfenstein</strong>. In der überfüllten Großstadt führt <strong>räumliche Nähe trotzdem zu Einsamkeit</strong> und Entfremdung."],
 ["ged","„Städter“: Was wird gezeigt?","Häuser und Fenster stehen dicht, Menschen sitzen nah beieinander, bleiben aber <strong>fremd</strong>. Dünne Wände schaffen keine Nähe, sondern <strong>verletzen die Privatsphäre</strong>. Das lyrische Ich fühlt sich isoliert."],
 ["ged","„Städter“: Merksatz?","In der Großstadt sind Menschen <strong>körperlich nah, aber menschlich voneinander getrennt</strong>."],
-["ged","„Punkt“: Wer hat es geschrieben und worum geht es?","<strong>Alfred Lichtenstein</strong>. Das lyrische Ich erlebt eine <strong>düstere, bedrohliche Stadt</strong> in der Nacht und empfindet starke Angst und Verfall."],
-["ged","„Punkt“: Wie ist es zu deuten?","Drastische Bilder (Herz, Blut, Augen) <strong>übersteigern das innere Angstgefühl</strong>. Das Gedicht zeigt nicht neutral die Stadt, sondern die <strong>subjektiv verzerrte Wahrnehmung</strong> eines verängstigten Ichs."],
+["ged","Gedicht „Punkt“: Wer hat es geschrieben und worum geht es?","<strong>Alfred Lichtenstein</strong>. Das lyrische Ich erlebt eine <strong>düstere, bedrohliche Stadt</strong> in der Nacht und empfindet starke Angst und Verfall."],
+["ged","Gedicht „Punkt“ von Lichtenstein: Was will das Gedicht aussagen?","Drastische Bilder (Herz, Blut, Augen) <strong>übersteigern das innere Angstgefühl</strong>. Das Gedicht zeigt nicht neutral die Stadt, sondern die <strong>subjektiv verzerrte Wahrnehmung</strong> eines verängstigten Ichs."],
 ["ged","„Abschied“: Wer hat es geschrieben und worum geht es?","<strong>Alfred Lichtenstein</strong>. Ein <strong>Soldat verabschiedet sich</strong> kurz vor der Fahrt an die Front und rechnet mit seinem Tod."],
 ["ged","„Abschied“: Welche Zitate sind wichtig?","„<strong>Der Tod ist unser Kitt</strong>“: der Tod begleitet den Krieg ständig.<br>„<strong>Man muss aus Eisen sein</strong>“: das Ich will hart und gefasst wirken, während die Mutter weint."],
 ["ged","„Abschied“: Wie wirkt es?","<strong>Gegensätze</strong> zeigen die Spannung zwischen Gefühl und äußerer Fassung. Die <strong>nüchterne Sprache</strong> macht die Todesdrohung besonders eindringlich."],
@@ -437,7 +510,7 @@ function render(){
     $("#again").onclick=()=>build(true);$("#toAll").onclick=()=>{deck="all";build(false)};return;
   }
   const c=C[queue[0]];
-  const QH=`<div class="tag">${ton.rev?D[c.d]+" · Frage":c.f?"Bild-Frage":c.d==="mer"?"Merkspruch · Was bedeutet er?":D[c.d]}</div>${c.f?pic(c.img):""}<p class="q">${c.q}</p>`,AH=`<div class="tag">${D[c.d]}${ton.rev?"":" · Antwort"}</div>${c.img&&!c.f?pic(c.img):""}<p class="a">${c.a}</p>${c.t?`<div class="trap">${c.t}</div>`:""}`;
+  const QH=`<div class="tag">${ton.rev?D[c.d]+" · Frage":c.f?"Bild-Frage":c.d==="mer"?"Merkspruch · Was bedeutet er?":D[c.d]}</div>${c.f?pic(c.img):icon(icoOf(c),"ic big")}<p class="q">${c.q}</p>`,AH=`<div class="tag">${D[c.d]}${ton.rev?"":" · Antwort"}</div>${c.img&&!c.f?pic(c.img):""}<p class="a">${c.a}</p>${c.t?`<div class="trap">${c.t}</div>`:""}`;
   $("#stage").innerHTML=`<div class="scene" id="scene" role="button" tabindex="0" aria-label="Karte umdrehen" style="--c:${COL[c.d]}"><div class="flip${flipped?" on":""}" id="flip">
     <div class="face"><button class="say" data-s="f" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?AH:QH}</div>
     <div class="face back"><button class="say" data-s="b" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?QH:AH}</div>
@@ -464,7 +537,7 @@ function rate(r){
   const st=$("#stage");if(st.getBoundingClientRect().top<0)st.scrollIntoView({block:"start"});
 }
 function list(){
-  $("#list").innerHTML=Object.entries(D).filter(([k])=>deck==="all"||deck===k).map(([k,l])=>`<h2>${l}</h2>`+C.filter(c=>c.d===k).map(c=>`<div class="item${known[c.id]?" k":""}" style="--c:${COL[k]}"><div class="iq">${c.q}</div>${c.img?pic(c.img):""}<div>${c.a}</div>${c.t?`<div class="trap">${c.t}</div>`:""}</div>`).join("")).join("");
+  $("#list").innerHTML=Object.entries(D).filter(([k])=>deck==="all"||deck===k).map(([k,l])=>`<h2>${l}</h2>`+C.filter(c=>c.d===k).map(c=>`<div class="item${known[c.id]?" k":""}" style="--c:${COL[k]}"><div class="iq">${icon(icoOf(c),"ic sm")}${c.q}</div>${c.img?pic(c.img):""}<div>${c.a}</div>${c.t?`<div class="trap">${c.t}</div>`:""}</div>`).join("")).join("");
 }
 function setView(v){view=v;stopTalk();$("#tLearn").setAttribute("aria-pressed",v==="learn");$("#tList").setAttribute("aria-pressed",v==="list");$("#learn").hidden=v!=="learn";$("#list").hidden=v!=="list";window.scrollTo(0,0);if(v==="list")list()}
 
