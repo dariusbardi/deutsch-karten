@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Deutsch-Karten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script>try{var t=JSON.parse(localStorage.getItem("deutsch-expr-ton-v1")||"{}");document.documentElement.dataset.look=(t.inv&&t.look)||"dunkel"}catch(e){document.documentElement.dataset.look="dunkel"}</script>
+<title>Deutsch-Karten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, nichts lenkt vom Lernen ab
+   IDEA: ein gutes Notizbuch aus Papier: nur Tinte und Weiß
+   PICTURE: die Karte selbst, groß und frei stehend
+   COLOUR and TYPE: nur Schwarz, Weiß und Grau; Inter Tight + Inter; dünne Linien, viel Luft
+   LAYOUT: iPad mit Seitenleiste wie eine native App; iPhone eine Spalte, Bewertung unten fest */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0a0a0a,#f5f5f5);--mid:light-dark(#8a8a8a,#8c8c8c);--faint:light-dark(#e8e8e8,#262626);--soft:light-dark(#f6f6f6,#111111);--inv:light-dark(#ffffff,#000000);--red:var(--ink);--blue:var(--mid);--green:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.q,.iq,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--faint);padding:max(28px,env(safe-area-inset-top)) 20px 24px max(22px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+.brand h1{margin:0;font-size:28px;font-weight:700;line-height:1.05}
+.brand p{margin:4px 0 0;color:var(--mid);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:var(--soft)}
+.tabs button{min-height:38px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:500;color:var(--mid)}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--faint)}
+.sh{margin:0 0 -14px 10px;font-size:13px;font-weight:500;color:var(--mid);font-family:Inter,sans-serif;letter-spacing:0}
+.decks{display:flex;flex-direction:column;gap:2px}
+.decks button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;font-size:15px;font-weight:500}
+.decks button:hover{background:var(--soft)}
+.decks button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
+.ct{font-size:13px;color:var(--mid);font-variant-numeric:tabular-nums}
+.decks button[aria-pressed=true] .ct{color:inherit;opacity:.6}
+.pl{position:absolute;left:12px;right:12px;bottom:6px;height:1.5px;background:linear-gradient(currentColor,currentColor) 0/var(--p) 100% no-repeat;opacity:.35}
+.sound{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.pill{min-height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:12px;border:1px solid var(--faint);background:none;font-size:14px;font-weight:500;text-align:left}
+.pill svg{flex:none}
+#auto[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+#setBtn[aria-expanded=true]{border-color:var(--ink)}
+.panel{border:1px solid var(--faint);border-radius:14px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:14px;font-weight:600;font-family:Inter,sans-serif;letter-spacing:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:10px;background:var(--soft)}
+.seg button{min-height:36px;border:0;border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--mid)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--faint)}
+.panel label{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:500}
+.panel input[type=range]{flex:1;accent-color:var(--ink);height:30px}
+.panel b{font-weight:500;font-variant-numeric:tabular-nums}
+.pill .sm{display:none}
+.note{font-size:12.5px;color:var(--mid);margin:10px 0 0;line-height:1.45}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="brand"><h1>Deutsch-Karten</h1><p>Expressionismus</p></div>
+  <div class="tabs"><button id="tLearn" aria-pressed="true">Lernen</button><button id="tList" aria-pressed="false">Übersicht</button></div>
+  <h3 class="sh">Stapel</h3>
+  <nav class="decks" id="chips" aria-label="Stapel"></nav>
+  <div class="sound" id="sound">
+    <button class="pill" id="auto" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lg">Automatisch vorlesen</span><span class="sm">Auto-Vorlesen</span></button>
+    <button class="pill" id="setBtn" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Einstellungen</button>
+  </div>
+</aside>
+<dialog id="panel" aria-labelledby="dlgT">
+  <div class="dh"><h3 id="dlgT">Einstellungen</h3><button class="x" id="closeDlg" aria-label="Schließen">Fertig</button></div>
+  <h4>Design</h4>
+  <div class="looks" id="looks">
+    <button data-l="auto"><span class="sw-auto"></span>Automatisch</button>
+    <button data-l="weiss"><span class="sw-weiss"></span>Weiß</button>
+    <button data-l="kariert"><span class="sw-kariert"></span>Kariert</button>
+    <button data-l="liniert"><span class="sw-liniert"></span>Liniert</button>
+    <button data-l="dunkel"><span class="sw-dunkel"></span>Dunkel</button>
+  </div>
+  <h4>Automatisch vorlesen</h4>
+  <div class="seg" id="seg"><button data-m="front">Vorderseite</button><button data-m="back">Rückseite</button><button data-m="both">Beide</button></div>
+  <label for="rate">Tempo <input type="range" id="rate" min="0.6" max="1.4" step="0.1"> <b id="rateV"></b></label>
+  <p class="note" id="sNote">Der Lautsprecher oben rechts liest jede Karte vor, auch ohne „Automatisch vorlesen“. Auf dem iPhone den Stummschalter ausschalten.</p>
+</dialog>
+
+<main class="main">
+<style>
+.main{padding:max(28px,env(safe-area-inset-top)) max(40px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) 40px;max-width:860px;width:100%;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.top h2{margin:0;font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.05}
+.top .st{margin:6px 0 0;color:var(--mid);font-size:14px;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(30px,4vw,42px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.track{height:2px;background:var(--faint);border-radius:2px;margin-bottom:26px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s ease}
+</style>
+<header>
+  <div class="top"><div><h2 id="deckName">Alle Karten</h2><p class="st" id="st"></p></div><div class="big" id="pct">0 %</div></div>
+  <div class="track"><i id="bar"></i></div>
+</header>
+
+<style>
+.scene{perspective:1800px;cursor:pointer;border-radius:22px}
+.flip{position:relative;min-height:440px;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg);border:1px solid var(--ink);border-radius:22px;padding:24px clamp(20px,5vw,48px) 28px;display:flex;flex-direction:column;overflow:auto}
+.face.back{transform:rotateY(180deg);background:var(--soft);border-color:var(--ink)}
+.tag{font-size:13px;color:var(--mid);font-weight:500;margin:4px 0 10px;padding-right:52px}
+.q{font-weight:600;font-size:clamp(25px,4vw,34px);line-height:1.18;margin:auto 0;text-align:center;text-wrap:balance}
+.a{font-size:clamp(18px,2.5vw,20px);line-height:1.6;margin:auto 0 0;text-align:center;text-wrap:balance}
+.back .a:last-child{margin-bottom:auto}
+.a strong,.item strong{font-weight:600}
+.trap{margin:18px auto auto;max-width:540px;text-align:center;padding:12px 16px;border:1px dashed var(--ink);border-radius:14px;font-size:15px}
+.trap::before{content:"Fehlerfalle: ";font-weight:600}
+.say{position:absolute;top:16px;right:16px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--faint);background:var(--bg);display:grid;place-items:center;padding:0}
+.say.talk{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mid);text-align:center;margin:16px 0 0}
+.hint .sw{display:none}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rate button{min-height:56px;border-radius:14px;border:1px solid var(--ink);background:var(--bg);font-size:16px;font-weight:600;transition:transform .08s,opacity .2s}
+.rate button:active:not(:disabled){transform:scale(.97)}
+.rate .r3{background:var(--ink);color:var(--inv)}
+.rate button:disabled{opacity:.25;cursor:default}
+.done{border:1px solid var(--ink);border-radius:22px;padding:40px 24px;text-align:center}
+.done h2{margin:0 0 6px;font-size:38px;font-weight:700}
+.done p{margin:0 0 20px;color:var(--mid)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--ink);background:var(--bg);font-weight:600}
+.btn.main{background:var(--ink);color:var(--inv)}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:22px}
+.tools button{background:none;border:0;color:var(--mid);font-size:14px;min-height:44px;padding:0}
+.tools button:hover{color:var(--ink)}
+.pf{margin:4px auto 8px;width:100%;max-width:420px}.pf svg{display:block;width:100%;height:auto;max-height:180px}
+.pf figcaption{font-size:12.5px;color:var(--mid);text-align:center}
+.pf line,.pf polyline,.pf path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pf .chr{stroke-width:6}.pf .thin{stroke-width:2.2}.pf .r{stroke:var(--ink)}.pf .b{stroke:#9a9a9a}
+.pf .cell{fill:none;stroke:var(--ink);stroke-width:1.6}
+.pf .nuc{fill:none;stroke:var(--mid);stroke-width:1.2}.pf .nuc.d{stroke-dasharray:4 5}
+.pf .sp{stroke:var(--mid);stroke-width:.8;opacity:.8}.pf .sp2{stroke:var(--ink);stroke-width:1.1}.pf .eq{stroke:var(--mid);stroke-dasharray:2 4}
+.pf .cm{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}.pf text{fill:var(--ink);font:500 12px Inter,sans-serif}
+.pf .bond,.pf .rail{stroke:var(--ink);stroke-width:2.5}.pf .new{stroke:#9a9a9a;stroke-width:3.5}
+.pf .ph,.pf .ba,.pf .at{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.pf .su,.pf .gc{fill:var(--faint);stroke:var(--ink);stroke-width:1.6}
+.pf .hel{fill:var(--faint);stroke:var(--ink);stroke-width:1.2}
+
+/* Textmarker wie in GoodNotes: Schwarz nur für Schrift und Ränder, Farbe durchsichtig */
+:root{--hl-red:rgba(220,38,38,.22);--hl-yel:rgba(250,190,0,.38);--hl-grn:rgba(22,163,74,.28);--hl-blu:rgba(37,99,235,.26)}
+.a strong,.item strong{font-weight:600;background:var(--c,var(--hl-yel));border-radius:5px;padding:0 .2em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.decks button[aria-pressed=true]{background:var(--c);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.decks button[aria-pressed=true] .ct{color:var(--ink);opacity:.7}
+#auto[aria-pressed=true]{background:var(--hl-grn);color:var(--ink);border-color:var(--ink)}
+.rate .r1{background:var(--hl-red)}.rate .r2{background:var(--hl-yel)}.rate .r3{background:var(--hl-grn);color:var(--ink)}
+.btn.main{background:var(--hl-grn);color:var(--ink)}
+.trap{background:var(--hl-red)}
+.say.talk{background:var(--hl-grn);color:var(--ink);border-color:var(--ink)}
+.tag{display:inline-block;align-self:flex-start;background:var(--c);color:var(--ink);border-radius:6px;padding:3px 9px}
+.track{height:6px;border-radius:6px}.track i{border-radius:6px}
+.pf .r{stroke:rgba(220,38,38,.72)}.pf .b{stroke:rgba(37,99,235,.68)}
+.pf .cell{fill:rgba(22,163,74,.10)}
+.pf .new{stroke:rgba(22,163,74,.65)}
+.pf .ph{fill:rgba(22,163,74,.22)}.pf .su,.pf .at{fill:rgba(236,72,153,.22)}.pf .ba,.pf .gc{fill:rgba(37,99,235,.20)}
+.pf .hel{fill:rgba(250,190,0,.4)}
+
+dialog#panel{border:1px solid var(--ink);border-radius:22px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog#panel::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog#panel[open]{animation:up .22s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dh h3{margin:0;font-size:22px;font-weight:700}
+.x{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ink);background:var(--hl-grn,transparent);font-weight:600}
+dialog h4{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mid)}
+.looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.looks button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border:1px solid var(--faint);border-radius:12px;background:none;font-size:12px;font-weight:500}
+.looks button[aria-pressed=true]{border-color:var(--ink);background:var(--hl-yel)}
+.looks span{width:40px;height:52px;border:1px solid #0a0a0a;border-radius:7px;background:#fff}
+.sw-auto{background:linear-gradient(135deg,#fff 50%,#0a0a0a 50%)!important}
+.sw-kariert{background:#fff linear-gradient(#cfd9e6 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#cfd9e6 1px,transparent 1px) 0 0/8px 8px!important;background-color:#fff!important}
+.sw-liniert{background:repeating-linear-gradient(#fff 0 9px,#cfd9e6 9px 10px)!important}
+.sw-dunkel{background:#0a0a0a!important;border-color:#555!important}
+.tog{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--faint);border-radius:14px;background:none}
+.tog b{display:block;font-weight:600}.tog small{display:block;color:var(--mid);font-size:13px}
+.tog i{flex:none;width:50px;height:30px;border-radius:30px;border:1px solid var(--ink);position:relative;background:var(--soft);transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--ink);transition:transform .2s}
+.tog[aria-pressed=true] i{background:var(--hl-grn)}.tog[aria-pressed=true] i::after{transform:translateX(20px)}
+dialog .seg{margin-top:0}
+dialog label{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:500}
+dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
+:root{--grid:light-dark(#dde5ef,#1d1d1d)}
+:root[data-look=weiss],:root[data-look=kariert],:root[data-look=liniert]{color-scheme:light}
+:root[data-look=dunkel]{color-scheme:dark}
+:root[data-look=kariert] .face,:root[data-look=kariert] .done{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+:root[data-look=liniert] .face,:root[data-look=liniert] .done{background-image:repeating-linear-gradient(transparent 0 31px,var(--grid) 31px 32px);background-position:0 12px}
+.a:last-child{margin-bottom:auto}
+@media (max-width:600px){dialog#panel{margin:auto auto 0;width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0}.looks{gap:6px}.looks span{width:34px;height:46px}}
+.pf .pc{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.pf .wire{stroke:var(--ink);stroke-width:1.6}.pf .term{fill:var(--ink)}
+.pf .hub{fill:rgba(250,190,0,.38);stroke:var(--ink);stroke-width:1.5}.pf .hot{stroke:rgba(37,99,235,.8);stroke-width:3.2}
+.pf .netb{fill:rgba(37,99,235,.22);stroke:var(--ink);stroke-width:1.3}.pf .devb{fill:rgba(236,72,153,.26);stroke:var(--ink);stroke-width:1.3}
+.pf .bit1{fill:rgba(22,163,74,.32);stroke:var(--ink);stroke-width:1.2}.pf .bit0{fill:none;stroke:var(--mid);stroke-width:1}
+.pf .vers{stroke:var(--ink);stroke-width:2.2}.pf .zas{stroke:rgba(220,38,38,.8);stroke-width:2;stroke-dasharray:4 4}
+.pf .bandy{fill:rgba(250,190,0,.45);stroke:var(--ink);stroke-width:1.2}.pf .bandr{fill:rgba(220,38,38,.35);stroke:var(--ink);stroke-width:1.2}
+.pf .boxa{fill:rgba(234,88,12,.16);stroke:var(--ink);stroke-width:1.3}.pf .boxb{fill:rgba(37,99,235,.16);stroke:var(--ink);stroke-width:1.3}
+</style>
+<section id="learn">
+  <div id="stage"></div>
+  <div class="tools"><button id="shuffle">Neu mischen</button><button id="reset">Fortschritt zurücksetzen</button></div>
+</section>
+
+<style>
+#list h2{font-size:24px;font-weight:700;margin:34px 0 12px}
+#list h2:first-child{margin-top:0}
+.item{padding:16px 0;border-top:1px solid var(--faint)}
+.item.k .iq::after{content:" ✓";color:var(--mid);font-weight:500}
+.iq{font-weight:600;font-size:18px;line-height:1.3;margin-bottom:6px}
+.item .pf{margin:10px 0;max-width:320px}
+.item .trap{margin:12px 0 0;text-align:left;max-width:none}
+</style>
+<section id="list" hidden></section>
+</main>
+</div>
+
+<style>
+@media all{
+ .app{display:block}
+ .side{position:static;height:auto;overflow:visible;border-right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));gap:14px}
+ .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .brand h1{white-space:nowrap}.brand p{font-size:13px;text-align:right}
+ .brand h1{font-size:26px}
+ .sh{display:none}
+ .decks{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;gap:6px}
+ .decks::-webkit-scrollbar{display:none}
+ .decks button{flex:none;min-height:40px;border:1px solid var(--faint);border-radius:999px;padding:0 14px;font-size:14px;gap:8px}
+ .decks button[aria-pressed=true]{border-color:var(--ink)}
+ .pl{display:none}
+ .sound{margin-top:0;flex-direction:row}
+ .pill{flex:1;justify-content:center;font-size:14px;padding:0 10px;white-space:nowrap}
+ .pill .lg{display:none}.pill .sm{display:inline}
+ .main{padding:22px max(18px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+ .top h2,.big{font-size:28px}
+ .track{margin-bottom:18px}
+}
+@media (max-width:899px),(pointer:coarse){
+ .scene{perspective:none}
+ .flip,.flip.on{transform:none;min-height:0;transition:none}
+ .face{position:relative;inset:auto;transform:none!important;min-height:min(54vh,520px);overflow:visible}
+ .face.back,.flip.on .face{display:none}
+ .flip.on .face.back{display:flex;animation:fade .2s ease-out}
+ .hint .k{display:none}.hint .sw{display:inline}
+ .rate{position:sticky;bottom:0;z-index:3;margin:12px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+}
+@media (min-width:900px){
+ .side,.main{max-width:900px;margin-left:auto;margin-right:auto}
+ .side{padding-top:max(26px,env(safe-area-inset-top))}
+ .decks{margin:0;padding:0;flex-wrap:wrap}
+ .sound{justify-content:flex-start}.pill{flex:none}.pill .lg{display:inline}.pill .sm{display:none}
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+<script>
+{
+
+const COL={all:"rgba(250,190,0,.40)",epo:"rgba(250,190,0,.40)",the:"rgba(37,99,235,.27)",spr:"rgba(22,163,74,.30)",son:"rgba(124,58,237,.27)",ged:"rgba(236,72,153,.30)",krieg:"rgba(234,88,12,.30)",mer:"rgba(250,190,0,.40)"};
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICO={all:ic('<path d="M2.5 19.5 9 8.5l4 6 2.5-3.5 6 8.5z"/><path d="M9 8.5V3.5l4 1.6-4 1.6"/>'),
+dna:ic('<path d="M7 3c0 6 10 5 10 9s-10 3-10 9M17 3c0 6-10 5-10 9s10 3 10 9M8.5 6.5h7M8.5 17.5h7"/>'),
+rep:ic('<path d="M3 12h6M9 11l11-6M9 13l11 6M13 9.2l7-3.7M13 14.8l7 3.7" /><path d="M8 9.5 11 12l-3 2.5z"/>'),
+mit:ic('<circle cx="7.5" cy="12" r="5"/><circle cx="16.5" cy="12" r="5"/>'),
+mei:ic('<circle cx="7.5" cy="7.5" r="3.7"/><circle cx="16.5" cy="7.5" r="3.7"/><circle cx="7.5" cy="16.5" r="3.7"/><circle cx="16.5" cy="16.5" r="3.7"/>'),
+vgl:ic('<path d="M12 3.5v17M7 20.5h10M4.5 7.5h15M4.5 7.5 2 13.5h5zM19.5 7.5 17 13.5h5z"/>'),
+mer:ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.4c.8.8 1 1.6 1 2.6h6c0-1 .2-1.8 1-2.6A6 6 0 0 0 12 3z"/>')};
+const L=(a,b,c,d,k,w)=>`<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"${w?` style="stroke-width:${w}px"`:""}/>`;
+const O=c=>c==="r"?"b":"r";
+const X=(x,y,h,c,cr,w)=>{const d=h*.45,k="chr "+c;return L(x-d,y-h,x+d,y+h,k,w)+L(x+d,y-h,x-d,y+h,k,w)+(cr?L(x+d*.45,y+h*.45,x+d,y+h,"chr "+O(c),w):"")+`<circle class="cm" cx="${x}" cy="${y}" r="${w?w*.42:2.8}"/>`};
+const I=(x,y,h,c,cr,w)=>L(x,y-h,x,y+h,"chr "+c,w)+(cr?L(x,y+h*.4,x,y+h,"chr "+O(c),w):"");
+const V=(x,y,h,c,t)=>`<polyline class="chr ${c}" points="${x-t*h*.7},${y-h} ${x},${y} ${x-t*h*.7},${y+h}"/>`;
+const E=(x,y,rx,ry)=>`<ellipse class="cell" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const N=(x,y,r,d)=>`<circle class="nuc${d?" d":""}" cx="${x}" cy="${y}" r="${r}"/>`;
+const Pi=(cx,cy,W,H,w)=>{const a=cx-W/2,b=cx+W/2,k=H*.66,m=W*.12;return `<path class="cell" d="M${a},${cy} C${a},${cy-k} ${cx-m},${cy-k} ${cx},${cy-w} C${cx+m},${cy-k} ${b},${cy-k} ${b},${cy} C${b},${cy+k} ${cx+m},${cy+k} ${cx},${cy+w} C${cx-m},${cy+k} ${a},${cy+k} ${a},${cy}Z"/>`};
+const Po=(x,y)=>{let s="";for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=L((x+Math.cos(a)*4).toFixed(1),(y+Math.sin(a)*4).toFixed(1),(x+Math.cos(a)*9).toFixed(1),(y+Math.sin(a)*9).toFixed(1),"sp")}return s+`<circle class="cm" cx="${x}" cy="${y}" r="2.6"/>`};
+const Sp=(px,py,pts)=>pts.map(p=>L(px,py,p[0],p[1],"sp")).join("");
+const T=(x,y,s,a,sz)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}"${sz?` style="font-size:${sz}px"`:""}>${s}</text>`;
+const Q=(x,y1,y2)=>L(x,y1||12,x,y2||148,"eq");
+const PC=(x,y)=>`<rect class="pc" x="${x-13}" y="${y-10}" width="26" height="17" rx="2.5"/>`+L(x,y+7,x,y+11,"wire")+L(x-7,y+11,x+7,y+11,"wire");
+const S={
+sonett:()=>{let s="";const g=[[18,4,"Quartett","These"],[92,4,"Quartett","Antithese"],[186,3,"Terzett",""],[250,3,"Terzett",""]];g.forEach(([x,n,l,t])=>{for(let i=0;i<n;i++)s+=L(x,46+i*14,x+52,46+i*14,"vers");s+=T(x+26,118,l+" ("+n+")",0,11);if(t)s+=T(x+26,30,t,0,12)});s+=T(244,30,"Synthese",0,12)+L(186,36,302,36,"sp2")+L(171,22,171,108,"zas")+T(171,140,"Zäsur (Wendepunkt)",0,11)+T(160,156,"14 Verse",0,11);return s},
+farben:()=>{const f=[["#0a0a0a","Schwarz","Angst, Tod"],["rgba(220,38,38,.75)","Rot","Blut, Gewalt"],["rgba(250,190,0,.75)","Gelb","Feuer, Rauch"],["#ffffff","Weiß","Tod, Kälte"]];return f.map(([c,n,b],i)=>{const x=42+i*78;return `<circle cx="${x}" cy="58" r="26" style="fill:${c};stroke:var(--ink);stroke-width:1.5"/>`+T(x,108,n,0,13)+T(x,126,b,0,10.5)}).join("")+T(160,152,"Heym: „Der Krieg“",0,11)},
+zeit:()=>{const X=y=>20+(y-1905)*11.2;let s=L(X(1905),96,X(1930),96,"rail");for(let y=1905;y<=1930;y+=5){s+=L(X(y),92,X(y),100,"wire")+T(X(y),116,String(y),0,10)}s+=`<rect class="bandy" x="${X(1910)}" y="74" width="${X(1925)-X(1910)}" height="16" rx="4"/>`+T((X(1910)+X(1925))/2,86,"Expressionismus",0,11);s+=`<rect class="bandr" x="${X(1914)}" y="123" width="${X(1918)-X(1914)}" height="11" rx="3"/>`+T((X(1914)+X(1918))/2,150,"1. Weltkrieg (1914–1918)",0,10);[[1911,"„Der Krieg“",22],[1912,"† Heym",42],[1915,"† Stramm",62]].forEach(([y,t,ty])=>{s+=L(X(y),ty+4,X(y),74,"sp2")+`<circle class="cm" cx="${X(y)}" cy="${ty+4}" r="2.5"/>`+T(X(y)+5,ty,t,"start",10)});return s},
+vergl:()=>{const box=(x,h,l)=>`<rect class="${x<160?"boxa":"boxb"}" x="${x}" y="14" width="140" height="132" rx="8"/>`+T(x+70,34,h,0,12.5)+l.map((t,i)=>T(x+10,58+i*20,t,"start",10.5)).join("");return box(12,"Heym: „Der Krieg“",["visionär, distanziert","Krieg = Riese, Monster","Personifikation","schrieb vor 1914","† 1912, kein Soldat"])+box(168,"Stramm: „Angststurm“",["hautnah, ein Soldat","Todesangst, Chaos","nur Wortfetzen","erlebte die Front","† 1915 gefallen"])}
+};
+const CELL=new Set([]);
+const pic=k=>S[k]?`<figure class="pf"><svg viewBox="0 0 320 160" role="img" aria-label="Abbildung">${S[k]()}</svg>${CELL.has(k)?`<figcaption>rot = vom Vater · blau = von der Mutter</figcaption>`:""}</figure>`:"";
+const IMG={};
+const D={epo:"Epoche",the:"Themen",spr:"Sprache",son:"Sonett & Analyse",ged:"Gedichte",krieg:"Heym & Stramm",mer:"Merksprüche"};
+const C=[
+["epo","Wann war der Expressionismus?","Ungefähr <strong>1910 bis 1925</strong>.","","zeit"],
+["epo","Woher kommt das Wort Expressionismus?","Vom lateinischen <strong>„expressio“ = Ausdruck</strong>."],
+["epo","Was ist Expressionismus? (Merksatz)","Expressionistische Literatur zeigt nicht die objektive Wirklichkeit, sondern die <strong>subjektive innere Erfahrung</strong>: Angst, Krise, Entfremdung und den Wunsch nach Veränderung."],
+["epo","Wogegen richtete sich der Expressionismus?","Gegen das <strong>nüchterne, naturalistische Abbilden der Wirklichkeit</strong>. Statt Wirklichkeit abzubilden, sollen Gefühle ausgedrückt werden."],
+["epo","In welchen Künsten gab es den Expressionismus?","In <strong>Literatur, Malerei, Architektur, Musik und Film</strong>."],
+["epo","Welche Zeitprobleme prägten den Expressionismus?","<strong>Industrialisierung</strong>, schnelles <strong>Städtewachstum</strong>, Armut und Arbeitslosigkeit, Mietskasernen, Lärm und Gestank, <strong>Anonymität und Einsamkeit</strong>."],
+["epo","Welche Bedrohungen spielten eine Rolle?","Zerfall und Tod, <strong>Angst vor dem Weltuntergang</strong>, der <strong>Erste Weltkrieg (1914–1918)</strong> und traumatisierte Überlebende.","","zeit"],
+["epo","Wie ist die Grundstimmung?","Meist <strong>düster, hektisch, bedrohlich, verzweifelt</strong> und übersteigert. Teilweise auch <strong>Aufbruch</strong> und Sehnsucht nach einem neuen Menschen und einer besseren Welt."],
+["the","Welche drei zentralen Themen hat der Expressionismus?","1. <strong>Großstadt und Entfremdung</strong><br>2. <strong>Krieg, Tod und Angst</strong><br>3. <strong>Weltuntergang und Zerfall</strong>"],
+["the","Warum wirkt die Großstadt bedrohlich?","Wegen <strong>Überbevölkerung</strong>, Hektik, Verkehr, Lärm, Gestank, enger Wohnungen, <strong>Anonymität</strong>, Einsamkeit und fehlender Privatsphäre."],
+["the","Was bedeutet Anonymität in der Großstadt?","Die Menschen sind <strong>Teil einer Masse</strong>, bleiben einander fremd und haben kaum echte Kontakte."],
+["the","Wie erscheinen Technik und Großstadt?","Oft <strong>bedrohlich</strong>: Der Mensch scheint ihnen <strong>ausgeliefert</strong>."],
+["the","Wie wird der Krieg dargestellt?","Als <strong>zerstörerische, übermächtige Macht</strong>. Im Mittelpunkt stehen Tod, Gewalt, Angst und Leid."],
+["the","Was zeigen Weltuntergangsmotive?","Eine <strong>bedrohte Zivilisation</strong>: Katastrophen, Feuer, Sturm und Zerfall. Verstärkt durch Krisen und den drohenden Weltkrieg."],
+["spr","Was ist eine Personifikation?","Etwas <strong>Unbelebtes handelt wie ein Lebewesen</strong>, z. B. der Krieg wacht auf oder die Gleise schreien. Wirkung: macht es <strong>lebendig und eindringlich</strong>."],
+["spr","Was ist eine Metapher?","Ein <strong>bildlicher Ausdruck</strong>: Etwas wird nicht wörtlich, sondern durch ein übertragenes Bild beschrieben. Wirkung: Gefühle werden <strong>verdichtet</strong> gezeigt."],
+["spr","Was ist ein Vergleich?","Ein Bild mit Vergleichswort, meist <strong>„wie“ oder „gleich“</strong>, z. B. „Einem Turm gleich“. Wirkung: macht Vorstellungen <strong>anschaulich</strong>."],
+["spr","Was ist eine Hyperbel?","Eine <strong>starke Übertreibung</strong>. Sie betont Angst, Gewalt oder Chaos."],
+["spr","Was ist der Reihungsstil?","Eindrücke werden <strong>aneinandergereiht</strong>, teils ohne logische Verbindung. Wirkung: <strong>Überforderung, Hektik</strong> und Geschwindigkeit."],
+["spr","Was sind Ellipsen?","<strong>Satzteile fehlen</strong>, die Sprache wirkt abgehackt und reduziert."],
+["spr","Was bewirken Reihungsstil und Ellipsen zusammen?","Sie vermitteln <strong>schnelle, ungeordnete Eindrücke</strong>, Überforderung, Hektik und eine <strong>bruchstückhafte Wahrnehmung</strong>."],
+["spr","Was ist ein Neologismus?","Eine <strong>Wortneuschöpfung</strong>, z. B. „Sterneblenden“. Wirkung: zeigt, dass normale Sprache <strong>extreme Erlebnisse</strong> kaum ausdrücken kann."],
+["spr","Was ist Lautmalerei?","Der <strong>Klang ahmt Geräusche nach</strong>, z. B. Lärm oder Explosionen. Wirkung: verstärkt den sinnlichen Eindruck."],
+["spr","Was bewirkt eine Wiederholung?","Sie <strong>betont</strong> Wörter oder Gefühle und zeigt, dass sie das lyrische Ich <strong>nicht loslassen</strong>."],
+["spr","Was ist Farbensymbolik?","Farben stehen für Gefühle und schaffen eine <strong>düstere, bedrohliche Stimmung</strong>, z. B. Schwarz für Tod, Rot für Blut.","","farben"],
+["spr","Welche Gegensätze (Kontraste) sind typisch?","<strong>Leben – Tod</strong>, <strong>Ruhe – Chaos</strong>, <strong>Natur – Technik</strong>, <strong>Masse – Einzelner</strong>."],
+["spr","Was sind freie Rhythmen?","Traditionelle Regeln werden <strong>aufgebrochen</strong>: kein festes Versmaß, teils fehlende Satzzeichen. Manchmal wird eine strenge Form bewusst als <strong>Kontrast</strong> genutzt."],
+["son","Was ist ein Sonett?","Ein Gedicht mit <strong>14 Versen</strong>: <strong>zwei Quartette</strong> (je 4 Verse) und <strong>zwei Terzette</strong> (je 3 Verse).","","sonett"],
+["son","Wie ist ein Sonett inhaltlich aufgebaut?","1. Quartett = <strong>These</strong><br>2. Quartett = <strong>Antithese</strong><br>Terzette = <strong>Synthese</strong> oder Weiterführung","","sonett"],
+["son","Was ist eine Zäsur?","Ein <strong>inhaltlicher Einschnitt oder Wendepunkt</strong>, oft zwischen den Quartetten und den Terzetten.","","sonett"],
+["son","Warum benutzen Expressionisten oft das strenge Sonett?","Die <strong>klare, strenge Form</strong> steht im <strong>Kontrast</strong> zu den chaotischen, hektischen oder bedrohlichen Inhalten."],
+["son","Was gehört in die Einleitung einer Gedichtanalyse?","<strong>Titel, Autor, Jahr</strong> (falls bekannt), <strong>Thema</strong> und <strong>Epoche</strong>."],
+["son","Die 6 Schritte der Gedichtanalyse?","1. Thema und Situation nennen<br>2. Inhalt kurz beschreiben (<strong>Präsens</strong>)<br>3. Aufbau und Form untersuchen<br>4. Sprachmittel <strong>mit Textbeleg</strong> nennen<br>5. <strong>Wirkung</strong> erklären<br>6. Mit Epoche und Aussage verbinden"],
+["son","Wie lautet der Analyse-Satzbau?","„Das Gedicht thematisiert … und zeigt damit ein typisches Thema des Expressionismus. Durch das sprachliche Mittel … (Textbeleg) wird … hervorgehoben. Dies erzeugt beim Leser … und verdeutlicht die <strong>subjektive Wahrnehmung des lyrischen Ichs</strong>.“"],
+["son","Was gehört in den Schluss?","Die <strong>Kernaussage</strong> zusammenfassen und mit dem <strong>Expressionismus verbinden</strong>."],
+["ged","„Weltende“: Wer hat es geschrieben und worum geht es?","<strong>Jakob van Hoddis</strong>. Katastrophen kündigen den Weltuntergang an (Sturm, Flut, einstürzende Dächer und Brücken), daneben stehen <strong>banale Alltagsdinge</strong>, z. B. dass die meisten Menschen Schnupfen haben."],
+["ged","„Weltende“: Wie wirkt das Gedicht?","<strong>Reihungsstil</strong> und sachlich-knappe Sprache wirken <strong>emotionslos</strong>. Katastrophe und Alltag stehen im <strong>absurden Kontrast</strong>: Das wirkt komisch bzw. <strong>ironisch</strong>. Der Weltuntergang wird angekündigt und zugleich lächerlich gemacht."],
+["ged","„Städter“: Wer hat es geschrieben und was ist das Thema?","<strong>Alfred Wolfenstein</strong>. In der überfüllten Großstadt führt <strong>räumliche Nähe trotzdem zu Einsamkeit</strong> und Entfremdung."],
+["ged","„Städter“: Was wird gezeigt?","Häuser und Fenster stehen dicht, Menschen sitzen nah beieinander, bleiben aber <strong>fremd</strong>. Dünne Wände schaffen keine Nähe, sondern <strong>verletzen die Privatsphäre</strong>. Das lyrische Ich fühlt sich isoliert."],
+["ged","„Städter“: Merksatz?","In der Großstadt sind Menschen <strong>körperlich nah, aber menschlich voneinander getrennt</strong>."],
+["ged","„Punkt“: Wer hat es geschrieben und worum geht es?","<strong>Alfred Lichtenstein</strong>. Das lyrische Ich erlebt eine <strong>düstere, bedrohliche Stadt</strong> in der Nacht und empfindet starke Angst und Verfall."],
+["ged","„Punkt“: Wie ist es zu deuten?","Drastische Bilder (Herz, Blut, Augen) <strong>übersteigern das innere Angstgefühl</strong>. Das Gedicht zeigt nicht neutral die Stadt, sondern die <strong>subjektiv verzerrte Wahrnehmung</strong> eines verängstigten Ichs."],
+["ged","„Abschied“: Wer hat es geschrieben und worum geht es?","<strong>Alfred Lichtenstein</strong>. Ein <strong>Soldat verabschiedet sich</strong> kurz vor der Fahrt an die Front und rechnet mit seinem Tod."],
+["ged","„Abschied“: Welche Zitate sind wichtig?","„<strong>Der Tod ist unser Kitt</strong>“: der Tod begleitet den Krieg ständig.<br>„<strong>Man muss aus Eisen sein</strong>“: das Ich will hart und gefasst wirken, während die Mutter weint."],
+["ged","„Abschied“: Wie wirkt es?","<strong>Gegensätze</strong> zeigen die Spannung zwischen Gefühl und äußerer Fassung. Die <strong>nüchterne Sprache</strong> macht die Todesdrohung besonders eindringlich."],
+["ged","„Vorortbahnhof“: Wer, wann, welches Thema?","<strong>Georg Heym, 1910</strong>. Thema: <strong>Entfremdung und Vermassung</strong> des modernen Menschen durch Industrialisierung und Großstadt, am Beispiel des abendlichen Berufsverkehrs."],
+["ged","„Vorortbahnhof“: Was passiert in den vier Strophen?","1. Quartett: Abendstimmung, dann ein <strong>bedrohlich heranrasender Zug</strong>.<br>2. Quartett: Eine anonyme <strong>Menschenmasse</strong> drängt in die Wagen.<br>1. Terzett: Der Zug <strong>verschlingt die „Legionen“</strong>, der Bahnsteig bleibt leer.<br>2. Terzett: Wechsel zur friedlichen <strong>Abendidylle</strong> in den Häusern.","","sonett"],
+["ged","„Vorortbahnhof“: Welche sprachlichen Mittel?","<strong>Personifikation</strong>: „Die Gleise schrein“, der Zug hat einen „Bauch“ und verschlingt die Menschen.<br><strong>Vermassung</strong>: „Menschenmassen“, „Legionen“ statt Einzelpersonen.<br><strong>Kontrast</strong>: Hektik der Arbeiter gegen Ruhe der Abendidylle."],
+["ged","„Vorortbahnhof“: Fazit?","<strong>Technischer Fortschritt bringt nicht automatisch Freiheit</strong>: Er kann Lärm, Enge und den Verlust von Individualität erzeugen. Die strenge Sonettform steht im Kontrast zum Großstadtchaos."],
+["krieg","„Der Krieg“: Wer, wann, Grundidee?","<strong>Georg Heym, 1911</strong>. Der Krieg wird als <strong>übermächtige, dämonische Gestalt personifiziert</strong>: Er erwacht, schreitet durch die Welt und zerstört Städte und Landschaften."],
+["krieg","„Der Krieg“: Personifikationen mit Zitat?","„<strong>Aufgestanden ist er, welcher lange schlief</strong>“: der Krieg wacht auf wie ein Mensch.<br>„<strong>In den Gassen fasst er ihre Schultern leicht</strong>“: er berührt Menschen wie eine Person."],
+["krieg","„Der Krieg“: Vergleich und Metapher?","Vergleich: „<strong>Einem Turm gleich</strong>“: der Krieg wirkt riesig und mächtig.<br>Metapher: „<strong>die Ströme schon voll Blut</strong>“: Opfer und Gewalt in einem starken Bild."],
+["krieg","„Der Krieg“: Welche Farben und Wirkung?","<strong>Schwarz</strong>: Angst, Tod, Bedrohung.<br><strong>Rot</strong>: Blut, Gewalt, Zerstörung.<br><strong>Gelb</strong>: Feuer, Rauch, Gefahr.<br><strong>Weiß</strong>: Tod, Kälte, Leichen.","","farben"],
+["krieg","„Der Krieg“: Wie wird der Krieg dargestellt?","<strong>Visionär, mythisch und distanziert</strong>, wie ein Monster oder Riese. Zerstörung und menschliches Leid überwiegen."],
+["krieg","Georg Heym: Lebensdaten?","Geboren <strong>1887</strong>, gestorben <strong>1912</strong> bei einem <strong>Schlittschuhunfall</strong>. Er erlebte den Ersten Weltkrieg also nicht.","","zeit"],
+["krieg","Warum ist Heyms Krieg eine Vorahnung?","Heym starb <strong>vor 1914</strong> und kannte den modernen Krieg nicht von der Front. Krieg erscheint bei ihm als <strong>dunkle Vorahnung</strong> und als Ausbruch aus einer langweiligen bürgerlichen Welt."],
+["krieg","August Stramm: Lebensdaten?","Geboren <strong>1874</strong> in Münster. Zu Beginn des Ersten Weltkriegs als <strong>Reserveoffizier eingezogen</strong>, erlebte die Front und <strong>fiel 1915</strong> bei Brest-Litowsk.","","zeit"],
+["krieg","„Angststurm“: Grundidee?","<strong>August Stramm</strong> zeigt den Krieg aus der <strong>unmittelbaren Sicht eines hilflosen Soldaten</strong>: Todesangst, Überforderung und Chaos, <strong>kein Heldentum</strong>."],
+["krieg","„Angststurm“: Welche sprachlichen Mittel?","<strong>Wortreduktion</strong>: abgerissene Einzelwörter wie Atemstöße.<br><strong>Wiederholungen</strong>: „Grausen“, „Ich“, „Brausen“, „Rauschen“ zeigen Panik.<br><strong>Lautmalerei</strong>: ahmt Lärm und Explosionen nach.<br><strong>Neologismus</strong>: „Sterneblenden“.<br><strong>Fehlende Satzzeichen</strong>, freier Rhythmus."],
+["krieg","Heym und Stramm im Vergleich?","<strong>Heym</strong>: visionär, distanziert, Krieg als gigantische Macht, schrieb vor dem Krieg.<br><strong>Stramm</strong>: hautnah, ein einzelnes Opfer, psychischer Ausnahmezustand, erlebte die Front selbst.","","vergl"],
+["mer","Ex-Press-ionismus: Gefühle werden aus dem Inneren herausgepresst","<strong>expressio = Ausdruck</strong>. Es geht um das <strong>innere Erleben</strong>, nicht um die objektive Wirklichkeit."],
+["mer","Expressionismus 1910 bis 1925, mittendrin der Krieg 1914 bis 1918","Die Epoche dauert <strong>ca. 1910–1925</strong>, der <strong>Erste Weltkrieg 1914–1918</strong> liegt mitten darin.","","zeit"],
+["mer","S-K-W: Stadt, Krieg, Weltende","Die drei Hauptthemen: <strong>Großstadt</strong>, <strong>Krieg</strong>, <strong>Weltuntergang</strong>."],
+["mer","4 + 4 + 3 + 3 = 14: These, Antithese, Synthese","Das <strong>Sonett</strong>: zwei Quartette, zwei Terzette, 14 Verse.","","sonett"],
+["mer","Heym hat den Krieg nur geträumt, Stramm hat ihn erlebt","<strong>Heym</strong> († 1912) schrieb „Der Krieg“ als Vorahnung, <strong>Stramm</strong> († 1915) war an der Front.","","vergl"],
+["mer","Weltende: Die Welt geht unter, aber alle haben nur Schnupfen","Der <strong>absurde Kontrast</strong> von Katastrophe und Alltag macht „Weltende“ <strong>ironisch</strong>."],
+["mer","Städter: nah an den Körpern, fern von den Herzen","<strong>Räumliche Nähe, innere Einsamkeit</strong>: das Thema von „Städter“."],
+["mer","Der Zug frisst die Pendler","„<strong>Vorortbahnhof</strong>“: Der Zug wird personifiziert und verschlingt die Menschenmassen (Vermassung)."],
+["mer","Schwarz Tod, Rot Blut, Gelb Feuer, Weiß Kälte","Die <strong>Farben</strong> in Heyms „Der Krieg“.","","farben"]
+].map((c,i)=>({id:i,d:c[0],q:c[1],a:c[2],t:c[3]||"",img:c[4]||IMG[i]||"",f:!!c[5]}));
+
+const KEY="deutsch-expr-karten-v1";
+let known={};try{known=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(known))}catch(e){}};
+let deck="all",queue=[],flipped=false,view="learn";
+const $=s=>document.querySelector(s);
+const pool=()=>C.filter(c=>deck==="all"||c.d===deck);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const SK="deutsch-expr-ton-v1";
+let ton={auto:false,mode:"both",rate:1,look:"dunkel",rev:false};try{Object.assign(ton,JSON.parse(localStorage.getItem(SK)||"{}"))}catch(e){}
+if(!ton.inv){ton.look="dunkel";ton.rev=false;ton.inv=1;try{localStorage.setItem(SK,JSON.stringify(ton))}catch(e){}}
+const saveTon=()=>{try{localStorage.setItem(SK,JSON.stringify(ton))}catch(e){}};
+const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+let voice=null;
+const pickV=()=>{try{const vs=synth.getVoices();voice=vs.find(v=>/^de[-_]DE/i.test(v.lang)&&/anna|helena|petra|google/i.test(v.name))||vs.find(v=>/^de[-_]DE/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||null}catch(e){}};
+if(synth){pickV();try{synth.addEventListener("voiceschanged",pickV)}catch(e){synth.onvoiceschanged=pickV}}
+const spoken=h=>{const d=document.createElement("div");h=h.replace(/<sup>(\d+)<\/sup>/g," hoch $1 ");d.innerHTML=h.replace(/<br\s*\/?>/gi,". ");const sp=w=>w.split("").map(ch=>ch==="1"?"eins":ch==="0"?"null":", Punkt,").join(" ");let t=d.textContent.replace(/→\s*([01]+)\b/g,(m,w)=>", also "+sp(w)).replace(/\b(?:[01]{8}\.){1,3}[01]{8}\b|\b[01]{5,}\b|\b0[01]+\b/g,sp).replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)/g,"$1 Punkt $2 Punkt $3 Punkt $4").replace(/(\d)\s*–\s*(\d)/g,"$1 bis $2").replace(/†\s*/g,"gestorben ").replace(/Gbit\/s/g,"Gigabit pro Sekunde").replace(/Mbit\/s/g,"Megabit pro Sekunde");
+  return t.replace(/(phase|Runde) II\b/gi,"$1 zwei").replace(/(phase|Runde) I\b/gi,"$1 eins").replace(/Reifeteilung/g,"Reifeteilung")
+   .replace(/\b([ATGC]) – ([ATGC])\b/g,"$1 mit $2").replace(/→/g,", dann ").replace(/ = /g," ist ").replace(/·/g,",").replace(/\(2n\)|\(n\)/g,"").replace(/\s+/g," ").replace(/([.:!?])\s*\./g,"$1").trim()};
+function stopTalk(){if(synth){try{synth.cancel()}catch(e){}}document.querySelectorAll(".say.talk").forEach(b=>b.classList.remove("talk"))}
+function speakFace(side){
+  if(!synth||!queue.length)return;
+  const c=C[queue[0]];
+  const isA=ton.rev?side==="f":side==="b";const txt=isA?spoken(c.a)+(c.t?". Achtung: "+spoken(c.t):""):spoken(c.q);
+  stopTalk();
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang="de-DE";if(voice)u.voice=voice;u.rate=ton.rate;
+    const btn=document.querySelector(`.say[data-s="${side}"]`);if(btn)btn.classList.add("talk");
+    u.onend=u.onerror=()=>{if(btn)btn.classList.remove("talk")};synth.speak(u)}catch(e){}};
+  if(synth.speaking||synth.pending)setTimeout(go,60);else go();
+}
+function autoSay(side){if(!ton.auto)return;if(side==="f"&&ton.mode!=="back")speakFace("f");else if(side==="b"&&ton.mode!=="front")speakFace("b");else stopTalk()}
+function tonUI(){
+  document.documentElement.dataset.look=ton.look;
+  document.querySelectorAll("#looks button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===ton.look));
+  $("#auto").setAttribute("aria-pressed",ton.auto);
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===ton.mode));
+  $("#rate").value=ton.rate;$("#rateV").textContent=(+ton.rate).toFixed(1).replace(".",",")+"×";
+}
+function chips(){
+  const n=k=>C.filter(c=>k==="all"||c.d===k);
+  const b=(k,l)=>{const p=n(k),ok=p.filter(c=>known[c.id]).length,pc=p.length?Math.round(ok/p.length*100):0;
+    return `<button data-k="${k}" aria-pressed="${deck===k}" style="--p:${pc}%;--c:${COL[k]}"><span class="nm">${l}</span><span class="ct">${ok}/${p.length}</span><span class="pl"></span></button>`};
+  $("#chips").innerHTML=b("all","Alle Karten")+Object.entries(D).map(([k,l])=>b(k,l)).join("");
+}
+function build(fresh){
+  const p=pool();
+  let open=p.filter(c=>!known[c.id]);
+  if(fresh||!open.length&&false)open=p;
+  queue=shuffle(open.map(c=>c.id));flipped=false;render();
+}
+function stats(){
+  const p=pool(),ok=p.filter(c=>known[c.id]).length,pc=p.length?Math.round(ok/p.length*100):0;
+  $("#pct").textContent=pc+" %";
+  $("#deckName").textContent=deck==="all"?"Alle Karten":D[deck];
+  $("#st").textContent=`${ok} von ${p.length} sitzen · ${queue.length} offen`;
+  $("#bar").style.width=pc+"%";$("#bar").style.background=COL[deck];
+}
+function render(){
+  chips();stats();
+  if(!queue.length){
+    const p=pool(),ok=p.filter(c=>known[c.id]).length;
+    stopTalk();$("#stage").innerHTML=`<div class="done"><h2>Geschafft.</h2><p>${ok} von ${p.length} Karten sitzen in „${deck==="all"?"Alle Karten":D[deck]}“.</p><div class="row"><button class="btn main" id="again">Alle nochmal wiederholen</button><button class="btn" id="toAll">Alle Karten lernen</button></div></div>`;
+    $("#again").onclick=()=>build(true);$("#toAll").onclick=()=>{deck="all";build(false)};return;
+  }
+  const c=C[queue[0]];
+  const QH=`<div class="tag">${ton.rev?D[c.d]+" · Frage":c.f?"Bild-Frage":c.d==="mer"?"Merkspruch · Was bedeutet er?":D[c.d]}</div>${c.f?pic(c.img):""}<p class="q">${c.q}</p>`,AH=`<div class="tag">${D[c.d]}${ton.rev?"":" · Antwort"}</div>${c.img&&!c.f?pic(c.img):""}<p class="a">${c.a}</p>${c.t?`<div class="trap">${c.t}</div>`:""}`;
+  $("#stage").innerHTML=`<div class="scene" id="scene" role="button" tabindex="0" aria-label="Karte umdrehen" style="--c:${COL[c.d]}"><div class="flip${flipped?" on":""}" id="flip">
+    <div class="face"><button class="say" data-s="f" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?AH:QH}</div>
+    <div class="face back"><button class="say" data-s="b" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?QH:AH}</div>
+  </div></div><p class="hint">Tippen zum Umdrehen<span class="k"> · Leertaste, dann Tasten 1, 2, 3</span><span class="sw"> · danach wischen: links = Nochmal, rechts = Kann ich</span></p>
+  <div class="rate"><button class="r1" data-r="1" ${flipped?"":"disabled"}>Nochmal</button><button class="r2" data-r="2" ${flipped?"":"disabled"}>Fast</button><button class="r3" data-r="3" ${flipped?"":"disabled"}>Kann ich</button></div>`;
+  const sc=$("#scene");let sx=0,sy=0,sw=false;
+  sc.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sw=false},{passive:true});
+  sc.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){sw=true;if(flipped)rate(dx>0?3:1)}},{passive:true});
+  sc.onclick=()=>{if(sw){sw=false;return}flip()};
+  sc.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();flip()}};
+  document.querySelectorAll(".say").forEach(b=>{b.onclick=e=>{e.stopPropagation();if(b.classList.contains("talk"))stopTalk();else speakFace(b.dataset.s)};b.addEventListener("touchend",e=>e.stopPropagation(),{passive:true})});
+  if(!synth)document.querySelectorAll(".say").forEach(b=>b.hidden=true);
+  autoSay("f");
+  document.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>rate(+b.dataset.r));
+}
+function flip(){flipped=!flipped;$("#flip").classList.toggle("on",flipped);document.querySelectorAll(".rate button").forEach(b=>b.disabled=!flipped);if(ton.auto)autoSay(flipped?"b":"f");else stopTalk()}
+function rate(r){
+  if(!flipped||!queue.length)return;
+  const id=queue.shift();
+  if(r===1){delete known[id];queue.splice(Math.min(2,queue.length),0,id)}
+  else if(r===2){delete known[id];queue.splice(Math.min(6,queue.length),0,id)}
+  else known[id]=1;
+  save();flipped=false;render();
+  const st=$("#stage");if(st.getBoundingClientRect().top<0)st.scrollIntoView({block:"start"});
+}
+function list(){
+  $("#list").innerHTML=Object.entries(D).filter(([k])=>deck==="all"||deck===k).map(([k,l])=>`<h2>${l}</h2>`+C.filter(c=>c.d===k).map(c=>`<div class="item${known[c.id]?" k":""}" style="--c:${COL[k]}"><div class="iq">${c.q}</div>${c.img?pic(c.img):""}<div>${c.a}</div>${c.t?`<div class="trap">${c.t}</div>`:""}</div>`).join("")).join("");
+}
+function setView(v){view=v;stopTalk();$("#tLearn").setAttribute("aria-pressed",v==="learn");$("#tList").setAttribute("aria-pressed",v==="list");$("#learn").hidden=v!=="learn";$("#list").hidden=v!=="list";window.scrollTo(0,0);if(v==="list")list()}
+
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;deck=b.dataset.k;build(false);if(view==="list")list()};
+$("#tLearn").onclick=()=>setView("learn");$("#tList").onclick=()=>setView("list");
+$("#shuffle").onclick=()=>build(false);
+$("#reset").onclick=()=>{const b=$("#reset");if(b.dataset.c){known={};save();build(true);b.textContent="Fortschritt zurücksetzen";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Wirklich zurücksetzen? Nochmal tippen"}};
+document.addEventListener("keydown",e=>{if(view!=="learn"||!queue.length)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}else if(["1","2","3"].includes(e.key))rate(+e.key);else if(e.key==="v"||e.key==="V")speakFace(flipped?"b":"f")});
+$("#auto").onclick=()=>{ton.auto=!ton.auto;saveTon();tonUI();if(ton.auto)autoSay(flipped?"b":"f");else stopTalk()};
+const dlg=$("#panel");
+const closeDlg=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}$("#setBtn").setAttribute("aria-expanded","false")};
+$("#setBtn").onclick=()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}$("#setBtn").setAttribute("aria-expanded","true")};
+$("#closeDlg").onclick=closeDlg;
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeDlg()});
+dlg.addEventListener("close",()=>$("#setBtn").setAttribute("aria-expanded","false"));
+$("#looks").onclick=e=>{const b=e.target.closest("button");if(!b)return;ton.look=b.dataset.l;saveTon();tonUI()};
+$("#seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;ton.mode=b.dataset.m;saveTon();tonUI()};
+$("#rate").oninput=e=>{ton.rate=+e.target.value;saveTon();tonUI()};
+$("#rate").onchange=()=>speakFace(flipped?"b":"f");
+if(!synth){$("#auto").disabled=true;$("#sNote").textContent="Dieser Browser kann leider nicht vorlesen."}
+tonUI();
+build(false);
+}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+</body>
+</html>
