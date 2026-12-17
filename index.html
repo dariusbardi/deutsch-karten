@@ -39,7 +39,7 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--faint);padding:max(28px,env(safe-area-inset-top)) 20px 24px max(22px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
 .brand h1{margin:0;font-size:28px;font-weight:700;line-height:1.05}
 .brand p{margin:4px 0 0;color:var(--mid);font-size:14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:12px;background:var(--soft)}
 .tabs button{min-height:38px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:500;color:var(--mid)}
 .tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--faint)}
 .sh{margin:0 0 -14px 10px;font-size:13px;font-weight:500;color:var(--mid);font-family:Inter,sans-serif;letter-spacing:0}
@@ -69,7 +69,7 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 <div class="app">
 <aside class="side">
   <div class="brand"><h1>Deutsch-Karten</h1><p>Expressionismus</p></div>
-  <div class="tabs"><button id="tLearn" aria-pressed="true">Lernen</button><button id="tList" aria-pressed="false">Übersicht</button></div>
+  <div class="tabs"><button id="tLearn" aria-pressed="true">Lernen</button><button id="tList" aria-pressed="false">Übersicht</button><button id="tTime" aria-pressed="false">Zeitleiste</button></div>
   <h3 class="sh">Stapel</h3>
   <nav class="decks" id="chips" aria-label="Stapel"></nav>
   <div class="sound" id="sound">
@@ -228,6 +228,56 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
 .item .trap{margin:12px 0 0;text-align:left;max-width:none}
 </style>
 <section id="list" hidden></section>
+<style>
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 6px}
+.tl-head h2{margin:0;font-size:28px;font-weight:700}
+.tl-zoom{display:flex;gap:6px}
+.tl-zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ink);background:var(--bg);font-size:24px;font-weight:500;line-height:1;padding:0}
+.tl-hint{margin:0 0 10px;color:var(--mid);font-size:13px}
+.tl-scroll{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--ink);border-radius:16px;background:var(--soft);touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
+.tl-in{position:relative}
+.tl-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--faint)}
+.tl-tick.f{background:var(--mid);opacity:.45}
+.tl-yl{position:absolute;top:6px;font-size:11.5px;color:var(--mid);transform:translateX(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-yl.f{color:var(--ink);font-weight:600}
+.tl-band{position:absolute;height:18px;border:1px solid var(--ink);border-radius:6px;font-size:11px;font-weight:600;padding:0 6px;line-height:16px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.tl-band.e{top:26px;background:var(--hl-yel)}.tl-band.w{top:48px;background:var(--hl-red)}
+.tl-clip{position:absolute;height:36px;display:flex;align-items:center;gap:6px;padding:0 12px 0 4px;border:1px solid var(--ink);border-radius:18px;background:var(--c);font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink);overflow:hidden}
+.tl-clip .ic{width:26px;height:26px;padding:3px;margin:0;flex:none}
+.tl-clip.dot{width:36px;padding:0;justify-content:center}
+.tl-clip[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.tl-play{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none;transition:left .25s ease}
+.tl-card{margin-top:14px;border:1px solid var(--ink);border-radius:22px;padding:18px clamp(16px,4vw,32px) 20px;background:var(--bg)}
+.tl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-yr{font-family:"Inter Tight",Inter,sans-serif;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tl-top .tag{margin:0;padding-right:9px}
+.tl-nav{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mid);font-size:13px;font-variant-numeric:tabular-nums}
+.tl-nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--faint);background:none;font-size:22px;padding:0}
+.tl-who{display:flex;align-items:center;gap:14px;margin:16px 0 10px}
+.tl-ph{position:relative;flex:none;width:78px;height:78px;border-radius:50%;border:1px solid var(--ink);background:var(--c);display:grid;place-items:center;padding:0;overflow:visible;font-family:"Inter Tight",Inter,sans-serif;font-size:26px;font-weight:700;color:var(--ink)}
+.tl-ph img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tl-ph .ic{width:40px;height:40px;margin:0}
+.tl-ph .cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--ink);display:grid;place-items:center}
+.tl-name{font-family:"Inter Tight",Inter,sans-serif;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.tl-work{font-size:17px;margin-top:3px}
+.tl-txt{font-size:17px;line-height:1.6;margin:6px 0 14px}
+.tl-info{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ink);background:var(--hl-yel);font-weight:600;color:var(--ink)}
+.tl-info[aria-expanded=true]{background:var(--hl-grn)}
+.tl-memo{margin-top:12px;padding:14px;border:1px dashed var(--ink);border-radius:14px}
+.tl-ms{font-size:16px;line-height:1.5}
+.tl-ms b{font-weight:600}
+.tl-memo label{display:block;margin-top:12px;font-size:13px;font-weight:600;color:var(--mid)}
+.tl-memo textarea{display:block;width:100%;margin-top:6px;min-height:76px;padding:10px 12px;border:1px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.tl-saved{font-size:12px;color:var(--mid);margin-top:6px;min-height:16px}
+</style>
+<section id="time" hidden>
+  <div class="tl-head"><h2>Zeitleiste</h2><div class="tl-zoom"><button id="zOut" aria-label="Rauszoomen">−</button><button id="zIn" aria-label="Reinzoomen">+</button></div></div>
+  <p class="tl-hint">Mit zwei Fingern zoomen, mit einem Finger schieben, Ereignis antippen. Unten auf der Karte nach links oder rechts wischen.</p>
+  <div class="tl-scroll" id="tlS"><div class="tl-in" id="tlIn"></div></div>
+  <div id="tlCard"></div>
+  <input type="file" id="tlFile" accept="image/*" hidden>
+</section>
+
 </main>
 </div>
 
@@ -539,10 +589,80 @@ function rate(r){
 function list(){
   $("#list").innerHTML=Object.entries(D).filter(([k])=>deck==="all"||deck===k).map(([k,l])=>`<h2>${l}</h2>`+C.filter(c=>c.d===k).map(c=>`<div class="item${known[c.id]?" k":""}" style="--c:${COL[k]}"><div class="iq">${icon(icoOf(c),"ic sm")}${c.q}</div>${c.img?pic(c.img):""}<div>${c.a}</div>${c.t?`<div class="trap">${c.t}</div>`:""}</div>`).join("")).join("");
 }
-function setView(v){view=v;stopTalk();$("#tLearn").setAttribute("aria-pressed",v==="learn");$("#tList").setAttribute("aria-pressed",v==="list");$("#learn").hidden=v!=="learn";$("#list").hidden=v!=="list";window.scrollTo(0,0);if(v==="list")list()}
+
+const TL=[
+{y:1905,o:.2,k:"kunst",who:"Die Brücke",ini:"",work:"Künstlergruppe in Dresden",txt:"Maler gründen „Die Brücke“: radikal vereinfacht, verzerrte Formen, grelle Farben.",ico:"farben",ms:"Ein blauer Reiter reitet über die Brücke."},
+{y:1905,o:.65,k:"ged",who:"Else Lasker-Schüler",ini:"EL",work:"„Weltende“",txt:"Die Welt wirkt kalt und tot, das lyrische Ich flüchtet in die Liebe: „Wir wollen uns tief küssen“.",ico:"herz",ms:"Bei Else wird beim Weltende geküsst, bei van Hoddis geniest."},
+{y:1910,o:.1,k:"ev",who:"Beginn",ini:"",work:"Expressionismus startet",txt:"Ungefähr ab 1910: eine künstlerische Bewegung in Malerei, Literatur, Architektur, Theater und Musik.",ico:"uhr",ca:1,ms:"Künstlerische Bewegung, ca. 1910 bis 1925."},
+{y:1910,o:.55,k:"ged",who:"Georg Heym",ini:"GH",work:"„Vorortbahnhof“",txt:"Der Zug verschlingt die Menschenmasse, „Die Gleise schrein“ (Personifikation). Strenge Sonett-Form, chaotischer Inhalt.",ico:"zug",ms:"Vermassung: alle in der Masse, keiner hat mehr ein Gesicht."},
+{y:1911,o:.05,k:"ged",who:"Jakob van Hoddis",ini:"JH",work:"„Weltende“",txt:"Sturm, Flut, Dachdecker stürzen ab, und die meisten Leute haben Schnupfen. Tragisch-komisch, Reihungsstil.",ico:"ironie",ms:"Van Hoddis klingt wie Hotties, und die Hotties haben beim Weltende Schnupfen. Weltuntergang mit Taschentuch."},
+{y:1911,o:.4,k:"kunst",who:"Der Blaue Reiter",ini:"",work:"Künstlergruppe in München",txt:"Die zweite berühmte Malergruppe, gegründet in München.",ico:"farben",ms:"Ein blauer Reiter reitet über die Brücke."},
+{y:1911,o:.72,k:"ged",who:"Georg Heym",ini:"GH",work:"„Der Krieg“",txt:"Der Krieg wacht auf wie ein Monster (Personifikation), „Einem Turm gleich“ (Vergleich). Eine Vorahnung: Heym war nie im Krieg.",ico:"helm",ms:"Heym blieb daheim. Farben: Schwarz = Tod (der Schwarze Tod), Rot = Blut, Gelb = Feuer (Feuerzeugflamme), Weiß = Kälte (Schnee bei Minusgraden)."},
+{y:1912,o:.05,k:"ev",who:"Georg Heym",ini:"GH",work:"stirbt",txt:"Heym bricht beim Schlittschuhlaufen ins Eis ein und ertrinkt. Den Ersten Weltkrieg erlebt er nicht mehr.",ico:"tod",ms:"Heym blieb daheim, ging Schlittschuhlaufen und starb 1912."},
+{y:1912,o:.5,k:"ged",who:"Gottfried Benn",ini:"GB",work:"„Kleine Aster“",txt:"Benn war Arzt. Eine Leiche wird aufgeschnitten, eine Blume landet in der Brust. Kalt und sachlich erzählt: Provokation durch Ekel.",ico:"lupe",ms:"Benn = Arzt mit dem Messer, Ragebait von 1912. Die Blume wird wie ein Mensch behandelt, der Mensch wie ein Ding."},
+{y:1913,o:.2,k:"kunst",who:"Ludwig Meidner",ini:"LM",work:"„Apokalyptische Landschaft“",txt:"Ein Gemälde vom Weltende: Explosion am Himmel, Häuser stürzen ein, Menschen liegen am Boden.",ico:"welt",ms:"Zerstörung und Einsamkeit, Thema Weltuntergang."},
+{y:1913,o:.6,k:"ged",who:"Alfred Lichtenstein",ini:"AL",work:"„Punkt“",ca:1,txt:"Nachts in der Stadt hat das Ich große Angst, sogar der eigene Körper wirkt kaputt. Gezeigt wird das Gefühl, nicht die echte Stadt.",ico:"angst",ms:"Bei „Punkt“ ist er an seinem Tiefpunkt."},
+{y:1914,o:.05,k:"ev",who:"Erster Weltkrieg",ini:"",work:"beginnt",txt:"Junge Männer werden eingezogen. Der Krieg dauert bis 1918.",ico:"blitz",ms:"Expressionismus 10 bis 25, Krieg 14 bis 18."},
+{y:1914,o:.35,k:"ged",who:"Alfred Wolfenstein",ini:"AW",work:"„Städter“",ca:1,txt:"Alle wohnen eng beieinander, die Wände sind dünn wie Haut, und trotzdem ist jeder allein. Entfremdung.",ico:"einsam",ms:"Der einsame Wolf in der Großstadt: nah dran, aber allein."},
+{y:1914,o:.65,k:"ged",who:"Alfred Lichtenstein",ini:"AL",work:"„Abschied“",txt:"Ein Soldat verabschiedet sich vor der Front und rechnet mit dem Tod: „Man muss aus Eisen sein“ (Metapher). Lichtenstein fällt 1914.",ico:"abschied",ms:"Lichten-STEIN: hart wie Stein und Eisen."},
+{y:1915,o:.4,k:"ged",who:"August Stramm",ini:"AS",work:"„Angststurm“",ca:1,txt:"Ein Soldat in Todesangst: Ellipsen („Grausen, Ich, Grausen“), Neologismus „Sterneblenden“, Lautmalerei „Brausen“. Stramm fällt 1915.",ico:"laut",ms:"Stramm stand stramm und war im Krieg. Ellipse: Panikstöße vom Soldaten, er kann kaum atmen."},
+{y:1918,o:.85,k:"ev",who:"Kriegsende",ini:"",work:"Erster Weltkrieg vorbei",txt:"Nach vier Jahren ist der Krieg zu Ende.",ico:"uhr",ms:"14 bis 18."},
+{y:1925,o:.2,k:"ev",who:"Ende",ini:"",work:"Expressionismus endet",txt:"Ungefähr um 1925 ist die Epoche vorbei.",ico:"uhr",ca:1,ms:"1910 bis 1925."}
+].map((e,i)=>({...e,id:"t"+i}));
+const TK={ged:["Gedicht",COL.ged],ev:["Ereignis",COL.krieg],kunst:["Kunst",COL.the]};
+const Y0=1904,Y1=1927,PAD=20,TNK="deutsch-tl-notizen-v1",TFK="deutsch-tl-foto-";
+let tlSel=4,ppy=0,memoOpen=false,tlNotes={};try{tlNotes=JSON.parse(localStorage.getItem(TNK)||"{}")}catch(e){}
+const tlS=$("#tlS"),tlIn=$("#tlIn");
+const xOf=e=>PAD+(e.y+e.o-Y0)*ppy;
+const lab=e=>e.k==="ged"?e.work:e.who;
+function drawTrack(){
+  const wide=ppy>=58,W=PAD*2+(Y1-Y0)*ppy;let h="",lanes=[],maxL=0;
+  for(let y=Y0;y<=Y1;y++){const x=PAD+(y-Y0)*ppy,f=y%5===0;h+=`<i class="tl-tick${f?" f":""}" style="left:${x}px"></i>`;if(f||ppy>=34)h+=`<span class="tl-yl${f?" f":""}" style="left:${x}px">${y}</span>`}
+  const bx=(a,b)=>`left:${PAD+(a-Y0)*ppy}px;width:${(b-a)*ppy}px`;
+  h+=`<div class="tl-band e" style="${bx(1910,1925)}">Expressionismus</div><div class="tl-band w" style="${bx(1914,1918)}">1. Weltkrieg</div>`;
+  h+=`<div class="tl-play" style="left:${xOf(TL[tlSel])}px"></div>`;
+  TL.forEach((e,i)=>{const x=xOf(e)-18,w=wide?Math.min(210,lab(e).length*7.4+50):36;let l=0;while(lanes[l]!==undefined&&lanes[l]>x-6)l++;lanes[l]=x+w;maxL=Math.max(maxL,l);
+    h+=`<button class="tl-clip${wide?"":" dot"}" data-i="${i}" aria-pressed="${i===tlSel}" aria-label="${e.y} ${e.who} ${e.work}" style="--c:${TK[e.k][1]};left:${x}px;top:${78+l*44}px;${wide?`width:${w}px`:""}">${icon(e.ico,"ic")}${wide?`<span>${lab(e)}</span>`:""}</button>`});
+  tlIn.style.width=W+"px";tlIn.style.height=(78+(maxL+1)*44+12)+"px";tlIn.innerHTML=h;
+}
+function centerOn(i,smooth){const x=xOf(TL[i])-tlS.clientWidth/2;tlS.scrollTo({left:Math.max(0,x),behavior:smooth?"smooth":"auto"})}
+function drawCard(){
+  const e=TL[tlSel],[kn,kc]=TK[e.k];let ph="";try{ph=localStorage.getItem(TFK+e.id)||""}catch(_){}
+  const face=ph?`<img src="${ph}" alt="">`:(e.ini||icon(e.ico,"ic"));
+  const note=(tlNotes[e.id]||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  $("#tlCard").innerHTML=`<article class="tl-card" id="tlArt" style="--c:${kc}">
+  <div class="tl-top"><span class="tl-yr">${e.ca?"ca. ":""}${e.y}</span><span class="tag">${kn}</span><div class="tl-nav"><button id="tlPrev" aria-label="Zurück"${tlSel?"":" disabled"}>‹</button><span>${tlSel+1} / ${TL.length}</span><button id="tlNext" aria-label="Weiter"${tlSel<TL.length-1?"":" disabled"}>›</button></div></div>
+  <div class="tl-who">${e.ini?`<button class="tl-ph" id="tlPh" aria-label="Eigenes Bild für ${e.who} wählen">${face}<span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span></button>`:`<div class="tl-ph">${icon(e.ico,"ic")}</div>`}<div><div class="tl-name">${e.who}</div><div class="tl-work">${e.work}</div></div></div>
+  <p class="tl-txt">${e.txt}</p>
+  <button class="tl-info" id="tlInfo" aria-expanded="${memoOpen}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.3" fill="currentColor"/></svg>Merksatz</button>
+  <div class="tl-memo" id="tlMemo"${memoOpen?"":" hidden"}><div class="tl-ms"><b>Unsere Eselsbrücke:</b> ${e.ms}</div><label for="tlTa">Dein eigener Merksatz</label><textarea id="tlTa" placeholder="Schreib hier deine eigene Eselsbrücke …">${note}</textarea><div class="tl-saved" id="tlSv"></div></div>
+  </article>`;
+  $("#tlPrev").onclick=()=>tlGo(tlSel-1);$("#tlNext").onclick=()=>tlGo(tlSel+1);
+  $("#tlInfo").onclick=()=>{memoOpen=!memoOpen;$("#tlMemo").hidden=!memoOpen;$("#tlInfo").setAttribute("aria-expanded",memoOpen)};
+  let tm;$("#tlTa").oninput=ev=>{tlNotes[e.id]=ev.target.value;try{localStorage.setItem(TNK,JSON.stringify(tlNotes))}catch(_){}clearTimeout(tm);$("#tlSv").textContent="Gespeichert";tm=setTimeout(()=>{const s=$("#tlSv");if(s)s.textContent=""},1500)};
+  if(e.ini)$("#tlPh").onclick=()=>$("#tlFile").click();
+  const a=$("#tlArt");let sx,sy;
+  a.addEventListener("touchstart",ev=>{if(ev.target.closest("textarea"))return;sx=ev.touches[0].clientX;sy=ev.touches[0].clientY},{passive:true});
+  a.addEventListener("touchend",ev=>{if(sx==null)return;const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)tlGo(tlSel+(dx<0?1:-1))},{passive:true});
+}
+function tlGo(i){if(i<0||i>=TL.length)return;tlSel=i;drawTrack();drawCard();centerOn(i,true)}
+function timeView(){if(!ppy)ppy=Math.max(48,(tlS.clientWidth-2*PAD)/(Y1-Y0));drawTrack();drawCard();centerOn(tlSel,false)}
+tlIn.onclick=ev=>{const b=ev.target.closest(".tl-clip");if(!b)return;tlSel=+b.dataset.i;drawTrack();drawCard()};
+let raf=0;
+function zoomTo(np,anchorPx){const yr=(tlS.scrollLeft+anchorPx-PAD)/ppy;ppy=Math.min(220,Math.max(10,np));cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{drawTrack();tlS.scrollLeft=yr*ppy+PAD-anchorPx})}
+$("#zIn").onclick=()=>zoomTo(ppy*1.4,tlS.clientWidth/2);$("#zOut").onclick=()=>zoomTo(ppy/1.4,tlS.clientWidth/2);
+let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+tlS.addEventListener("touchstart",e=>{if(e.touches.length===2){const r=tlS.getBoundingClientRect();pz={d:dist(e.touches),p:ppy,m:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left}}},{passive:true});
+tlS.addEventListener("touchmove",e=>{if(pz&&e.touches.length===2){e.preventDefault();const yr=(tlS.scrollLeft+pz.m-PAD)/ppy;ppy=Math.min(220,Math.max(10,pz.p*dist(e.touches)/pz.d));cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{drawTrack();tlS.scrollLeft=yr*ppy+PAD-pz.m})}},{passive:false});
+tlS.addEventListener("touchend",e=>{if(e.touches.length<2)pz=null},{passive:true});
+tlS.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();zoomTo(ppy*Math.exp(-e.deltaY*.012),e.clientX-tlS.getBoundingClientRect().left)}},{passive:false});
+["gesturestart","gesturechange"].forEach(n=>tlS.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+$("#tlFile").onchange=ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;const e=TL[tlSel],img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const n=240,c=document.createElement("canvas");c.width=c.height=n;const s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,n,n);URL.revokeObjectURL(u);try{const d=c.toDataURL("image/jpeg",.82);TL.forEach(t=>{if(t.who===e.who)localStorage.setItem(TFK+t.id,d)})}catch(_){}drawCard()};img.src=u};
+document.addEventListener("keydown",e=>{if(view!=="time"||e.target.closest("textarea"))return;if(e.key==="ArrowRight")tlGo(tlSel+1);else if(e.key==="ArrowLeft")tlGo(tlSel-1)});
+function setView(v){view=v;stopTalk();$("#tLearn").setAttribute("aria-pressed",v==="learn");$("#tList").setAttribute("aria-pressed",v==="list");$("#tTime").setAttribute("aria-pressed",v==="time");$("#learn").hidden=v!=="learn";$("#list").hidden=v!=="list";$("#time").hidden=v!=="time";document.querySelector("main>header").hidden=v==="time";$("#chips").hidden=v==="time";$(".sh").hidden=v==="time";window.scrollTo(0,0);if(v==="list")list();if(v==="time")timeView()}
 
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;deck=b.dataset.k;build(false);if(view==="list")list()};
-$("#tLearn").onclick=()=>setView("learn");$("#tList").onclick=()=>setView("list");
+$("#tLearn").onclick=()=>setView("learn");$("#tList").onclick=()=>setView("list");$("#tTime").onclick=()=>setView("time");
 $("#shuffle").onclick=()=>build(false);
 $("#reset").onclick=()=>{const b=$("#reset");if(b.dataset.c){known={};save();build(true);b.textContent="Fortschritt zurücksetzen";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Wirklich zurücksetzen? Nochmal tippen"}};
 document.addEventListener("keydown",e=>{if(view!=="learn"||!queue.length)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}else if(["1","2","3"].includes(e.key))rate(+e.key);else if(e.key==="v"||e.key==="V")speakFace(flipped?"b":"f")});
