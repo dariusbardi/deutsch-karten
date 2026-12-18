@@ -1,4 +1,4 @@
-const CACHE = "deutsch-karten-v7";
+const CACHE = "deutsch-karten-v8";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
   // Seite: erst Netz (damit Updates ankommen), offline aus dem Speicher
   if (u.origin === location.origin && (r.mode === "navigate" || u.pathname.endsWith(".html"))) {
     e.respondWith(
-      fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
+      fetch(r.url, { cache: "no-store" }).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
         .catch(() => caches.match(r).then(m => m || caches.match("index.html")))
     );
     return;
