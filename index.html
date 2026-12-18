@@ -86,6 +86,10 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 .rail hr{flex:none;width:auto;border:0;border-top:1px solid var(--faint);margin:6px 6px}
 .rail .sh{margin:2px 0 2px 12px;font-size:12px;height:16px;white-space:nowrap}
 .rbot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.rail:not(.open) .x{display:none!important}
+.rail:not(.open){background:none;border-right-color:transparent;gap:6px}
+.rail:not(.open) .rbot{margin-top:0}
+.rail:not(.open) .rb[aria-pressed=true]{background:var(--soft);box-shadow:none}
 .brandlb{display:flex;flex-direction:column;line-height:1.15}.brandlb b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;font-weight:700}.brandlb small{font-size:12px;color:var(--mid)}
 .scrim{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35)}
 .app .main{margin:0 0 0 calc(60px + env(safe-area-inset-left));width:auto;max-width:none;transition:margin .22s ease}
@@ -101,17 +105,17 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 <div class="scrim" id="scrim" hidden></div>
 <aside class="rail" id="rail" aria-label="Menü">
   <button class="rb" id="railTog" aria-expanded="false" title="Leiste ausklappen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg><span class="lb brandlb"><b>Deutsch-Karten</b><small>Expressionismus</small></span></button>
-  <hr>
+  <hr class="x">
   <button class="rb" id="tLearn" aria-pressed="true" title="Lernen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span class="lb">Lernen</span></button>
-  <button class="rb" id="tList" aria-pressed="false" title="Übersicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb">Übersicht</span></button>
+  <button class="rb x" id="tList" aria-pressed="false" title="Übersicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb">Übersicht</span></button>
   <button class="rb" id="tTime" aria-pressed="false" title="Zeitleiste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18"/><path d="M7 9v8M12 6v14M17 10v6"/></svg><span class="lb">Zeitleiste</span></button>
-  <hr>
-  <h3 class="sh lb">Stapel</h3>
-  <nav class="decks" id="chips" aria-label="Stapel"></nav>
+  <hr class="x">
+  <h3 class="sh lb x">Stapel</h3>
+  <nav class="decks x" id="chips" aria-label="Stapel"></nav>
   <div class="rbot">
-    <hr>
-    <button class="rb" id="auto" aria-pressed="false" title="Automatisch vorlesen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lb">Automatisch vorlesen</span></button>
-    <button class="rb" id="shuffle" title="Neu mischen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="lb">Neu mischen</span></button>
+    <hr class="x">
+    <button class="rb x" id="auto" aria-pressed="false" title="Automatisch vorlesen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lb">Automatisch vorlesen</span></button>
+    <button class="rb x" id="shuffle" title="Neu mischen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="lb">Neu mischen</span></button>
     <button class="rb" id="setBtn" aria-expanded="false" aria-controls="panel" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lb">Einstellungen</span></button>
   </div>
 </aside>
