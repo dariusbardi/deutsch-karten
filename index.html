@@ -66,15 +66,53 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 .pill .sm{display:none}
 .note{font-size:12.5px;color:var(--mid);margin:10px 0 0;line-height:1.45}
 </style>
-<div class="app">
-<aside class="side">
-  <div class="brand"><h1>Deutsch-Karten</h1><p>Expressionismus</p></div>
-  <div class="tabs"><button id="tLearn" aria-pressed="true">Lernen</button><button id="tList" aria-pressed="false">Übersicht</button><button id="tTime" aria-pressed="false">Zeitleiste</button></div>
-  <h3 class="sh">Stapel</h3>
+<div class="app" id="app">
+<style>
+.app{display:block}
+.rail{position:fixed;left:0;top:0;bottom:0;z-index:30;width:calc(60px + env(safe-area-inset-left));padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:2px;background:var(--bg);border-right:1px solid var(--faint);overflow-y:auto;overflow-x:hidden;transition:width .22s ease;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail.open{width:calc(264px + env(safe-area-inset-left))}
+.rb,.rail .decks button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 11px;border:0;border-radius:12px;background:none;text-align:left;font-size:15px;font-weight:500;white-space:nowrap;color:var(--ink);flex:none}
+.rb svg,.rail .decks .ic{flex:none;width:22px;height:22px;margin:0}
+.rb:hover,.rail .decks button:hover{background:var(--soft)}
+.rail .lb,.rail .decks .nm,.rail .decks .ct{opacity:0;transition:opacity .12s;pointer-events:none}
+.rail.open .lb,.rail.open .decks .nm,.rail.open .decks .ct{opacity:1}
+.rail .decks{display:flex;flex-direction:column;gap:2px}
+.rail .decks .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.rail .decks .pl{display:none}
+.rb[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.rail .decks button[aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 1px var(--ink)}
+#auto[aria-pressed=true]{background:var(--hl-grn);box-shadow:inset 0 0 0 1px var(--ink);border:0}
+.rail hr{flex:none;width:auto;border:0;border-top:1px solid var(--faint);margin:6px 6px}
+.rail .sh{margin:2px 0 2px 12px;font-size:12px;height:16px;white-space:nowrap}
+.rbot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.brandlb{display:flex;flex-direction:column;line-height:1.15}.brandlb b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;font-weight:700}.brandlb small{font-size:12px;color:var(--mid)}
+.scrim{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35)}
+.app .main{margin:0 0 0 calc(60px + env(safe-area-inset-left));width:auto;max-width:none;transition:margin .22s ease}
+.app .main>*{max-width:860px;margin-left:auto;margin-right:auto}
+@media (min-width:900px){.scrim{display:none}.app.wide .main{margin-left:calc(264px + env(safe-area-inset-left))}.app .main{padding-left:36px;padding-right:36px}}
+.top{margin-bottom:10px;align-items:center}
+.top h2,.big{font-size:22px!important}
+.top .st{margin-top:2px;font-size:13px}
+.track{margin-bottom:14px!important}
+.decks .ic{color:var(--ink)}
+</style>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="rail" id="rail" aria-label="Menü">
+  <button class="rb" id="railTog" aria-expanded="false" title="Leiste ausklappen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg><span class="lb brandlb"><b>Deutsch-Karten</b><small>Expressionismus</small></span></button>
+  <hr>
+  <button class="rb" id="tLearn" aria-pressed="true" title="Lernen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span class="lb">Lernen</span></button>
+  <button class="rb" id="tList" aria-pressed="false" title="Übersicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb">Übersicht</span></button>
+  <button class="rb" id="tTime" aria-pressed="false" title="Zeitleiste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18"/><path d="M7 9v8M12 6v14M17 10v6"/></svg><span class="lb">Zeitleiste</span></button>
+  <hr>
+  <h3 class="sh lb">Stapel</h3>
   <nav class="decks" id="chips" aria-label="Stapel"></nav>
-  <div class="sound" id="sound">
-    <button class="pill" id="auto" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lg">Automatisch vorlesen</span><span class="sm">Auto-Vorlesen</span></button>
-    <button class="pill" id="setBtn" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Einstellungen</button>
+  <div class="rbot">
+    <hr>
+    <button class="rb" id="auto" aria-pressed="false" title="Automatisch vorlesen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lb">Automatisch vorlesen</span></button>
+    <button class="rb" id="shuffle" title="Neu mischen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="lb">Neu mischen</span></button>
+    <button class="rb" id="setBtn" aria-expanded="false" aria-controls="panel" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lb">Einstellungen</span></button>
   </div>
 </aside>
 <dialog id="panel" aria-labelledby="dlgT">
@@ -90,7 +128,9 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
   <h4>Automatisch vorlesen</h4>
   <div class="seg" id="seg"><button data-m="front">Vorderseite</button><button data-m="back">Rückseite</button><button data-m="both">Beide</button></div>
   <label for="rate">Tempo <input type="range" id="rate" min="0.6" max="1.4" step="0.1"> <b id="rateV"></b></label>
-  <p class="note" id="sNote">Der Lautsprecher oben rechts liest jede Karte vor, auch ohne „Automatisch vorlesen“. Auf dem iPhone den Stummschalter ausschalten.</p>
+  <h4>Fortschritt</h4>
+  <button class="tog" id="reset" style="justify-content:center;font-weight:600">Fortschritt zurücksetzen</button>
+  <p class="note" id="sNote">Der Lautsprecher oben rechts auf jeder Karte liest jede Karte vor, auch ohne „Automatisch vorlesen“. Auf dem iPhone den Stummschalter ausschalten.</p>
 </dialog>
 
 <main class="main">
@@ -215,8 +255,7 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
 </style>
 <section id="learn">
   <div id="stage"></div>
-  <div class="tools"><button id="shuffle">Neu mischen</button><button id="reset">Fortschritt zurücksetzen</button></div>
-</section>
+  </section>
 
 <style>
 #list h2{font-size:24px;font-weight:700;margin:34px 0 12px}
@@ -283,23 +322,7 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
 
 <style>
 @media all{
- .app{display:block}
- .side{position:static;height:auto;overflow:visible;border-right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));gap:14px}
- .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
- .brand h1{white-space:nowrap}.brand p{font-size:13px;text-align:right}
- .brand h1{font-size:26px}
- .sh{display:none}
- .decks{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;gap:6px}
- .decks::-webkit-scrollbar{display:none}
- .decks button{flex:none;min-height:40px;border:1px solid var(--faint);border-radius:999px;padding:0 14px;font-size:14px;gap:8px}
- .decks button[aria-pressed=true]{border-color:var(--ink)}
- .pl{display:none}
- .sound{margin-top:0;flex-direction:row}
- .pill{flex:1;justify-content:center;font-size:14px;padding:0 10px;white-space:nowrap}
- .pill .lg{display:none}.pill .sm{display:inline}
- .main{padding:22px max(18px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
- .top h2,.big{font-size:28px}
- .track{margin-bottom:18px}
+ .main{padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 16px}
 }
 @media (max-width:899px),(pointer:coarse){
  .scene{perspective:none}
@@ -311,7 +334,7 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
  .rate{position:sticky;bottom:0;z-index:3;margin:12px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
 }
 @media (min-width:900px){
- .side,.main{max-width:900px;margin-left:auto;margin-right:auto}
+ 
  .side{padding-top:max(26px,env(safe-area-inset-top))}
  .decks{margin:0;padding:0;flex-wrap:wrap}
  .sound{justify-content:flex-start}.pill{flex:none}.pill .lg{display:inline}.pill .sm{display:none}
@@ -536,7 +559,7 @@ function tonUI(){
 function chips(){
   const n=k=>C.filter(c=>k==="all"||c.d===k);
   const b=(k,l)=>{const p=n(k),ok=p.filter(c=>known[c.id]).length,pc=p.length?Math.round(ok/p.length*100):0;
-    return `<button data-k="${k}" aria-pressed="${deck===k}" style="--p:${pc}%;--c:${COL[k]}"><span class="nm">${l}</span><span class="ct">${ok}/${p.length}</span><span class="pl"></span></button>`};
+    return `<button data-k="${k}" aria-pressed="${deck===k}" title="${l}" style="--p:${pc}%;--c:${COL[k]}">${k==="all"?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" fill="currentColor"/><path d="M7 4h12a2 2 0 0 1 2 2v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>':icon(DECKPIC[k],"ic")}<span class="nm">${l}</span><span class="ct">${ok}/${p.length}</span><span class="pl"></span></button>`};
   $("#chips").innerHTML=b("all","Alle Karten")+Object.entries(D).map(([k,l])=>b(k,l)).join("");
 }
 function build(fresh){
@@ -564,7 +587,7 @@ function render(){
   $("#stage").innerHTML=`<div class="scene" id="scene" role="button" tabindex="0" aria-label="Karte umdrehen" style="--c:${COL[c.d]}"><div class="flip${flipped?" on":""}" id="flip">
     <div class="face"><button class="say" data-s="f" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?AH:QH}</div>
     <div class="face back"><button class="say" data-s="b" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>${ton.rev?QH:AH}</div>
-  </div></div><p class="hint">Tippen zum Umdrehen<span class="k"> · Leertaste, dann Tasten 1, 2, 3</span><span class="sw"> · danach wischen: links = Nochmal, rechts = Kann ich</span></p>
+  </div></div>
   <div class="rate"><button class="r1" data-r="1" ${flipped?"":"disabled"}>Nochmal</button><button class="r2" data-r="2" ${flipped?"":"disabled"}>Fast</button><button class="r3" data-r="3" ${flipped?"":"disabled"}>Kann ich</button></div>`;
   const sc=$("#scene");let sx=0,sy=0,sw=false;
   sc.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sw=false},{passive:true});
@@ -662,6 +685,14 @@ document.addEventListener("keydown",e=>{if(view!=="time"||e.target.closest("text
 function setView(v){view=v;stopTalk();$("#tLearn").setAttribute("aria-pressed",v==="learn");$("#tList").setAttribute("aria-pressed",v==="list");$("#tTime").setAttribute("aria-pressed",v==="time");$("#learn").hidden=v!=="learn";$("#list").hidden=v!=="list";$("#time").hidden=v!=="time";document.querySelector("main>header").hidden=v==="time";$("#chips").hidden=v==="time";$(".sh").hidden=v==="time";window.scrollTo(0,0);if(v==="list")list();if(v==="time")timeView()}
 
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;deck=b.dataset.k;build(false);if(view==="list")list()};
+
+const railEl=$("#rail"),appEl=$("#app"),scrim=$("#scrim"),RK="deutsch-rail-v1";
+const wideScr=()=>matchMedia("(min-width:900px)").matches;
+function railSet(o,save){railEl.classList.toggle("open",o);appEl.classList.toggle("wide",o);$("#railTog").setAttribute("aria-expanded",o);$("#railTog").title=o?"Leiste einklappen":"Leiste ausklappen";scrim.hidden=!o||wideScr();if(save)try{localStorage.setItem(RK,o?"1":"0")}catch(e){}}
+let railOpen=false;try{railOpen=localStorage.getItem(RK)==="1"&&wideScr()}catch(e){}railSet(railOpen,false);
+$("#railTog").onclick=()=>railSet(!railEl.classList.contains("open"),true);
+scrim.onclick=()=>railSet(false,true);
+railEl.addEventListener("click",e=>{if(!wideScr()&&railEl.classList.contains("open")&&e.target.closest("button")&&!e.target.closest("#railTog"))railSet(false,true)});
 $("#tLearn").onclick=()=>setView("learn");$("#tList").onclick=()=>setView("list");$("#tTime").onclick=()=>setView("time");
 $("#shuffle").onclick=()=>build(false);
 $("#reset").onclick=()=>{const b=$("#reset");if(b.dataset.c){known={};save();build(true);b.textContent="Fortschritt zurücksetzen";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Wirklich zurücksetzen? Nochmal tippen"}};
