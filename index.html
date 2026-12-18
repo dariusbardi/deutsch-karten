@@ -86,8 +86,8 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 .rail hr{flex:none;width:auto;border:0;border-top:1px solid var(--faint);margin:6px 6px}
 .rail .sh{margin:2px 0 2px 12px;font-size:12px;height:16px;white-space:nowrap}
 .rbot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
-.rail:not(.open) .x{display:none!important}
-.rail:not(.open){background:none;border-right-color:transparent;gap:6px}
+.rail:not(.open) .rx{display:none!important}
+
 .rail:not(.open) .rbot{margin-top:0}
 .rail:not(.open) .rb[aria-pressed=true]{background:var(--soft);box-shadow:none}
 .brandlb{display:flex;flex-direction:column;line-height:1.15}.brandlb b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;font-weight:700}.brandlb small{font-size:12px;color:var(--mid)}
@@ -105,17 +105,17 @@ button:focus-visible,.scene:focus-visible{outline:2px solid var(--ink);outline-o
 <div class="scrim" id="scrim" hidden></div>
 <aside class="rail" id="rail" aria-label="Menü">
   <button class="rb" id="railTog" aria-expanded="false" title="Leiste ausklappen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg><span class="lb brandlb"><b>Deutsch-Karten</b><small>Expressionismus</small></span></button>
-  <hr class="x">
+  <hr class="rx">
   <button class="rb" id="tLearn" aria-pressed="true" title="Lernen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span class="lb">Lernen</span></button>
-  <button class="rb x" id="tList" aria-pressed="false" title="Übersicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb">Übersicht</span></button>
+  <button class="rb rx" id="tList" aria-pressed="false" title="Übersicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb">Übersicht</span></button>
   <button class="rb" id="tTime" aria-pressed="false" title="Zeitleiste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18"/><path d="M7 9v8M12 6v14M17 10v6"/></svg><span class="lb">Zeitleiste</span></button>
-  <hr class="x">
-  <h3 class="sh lb x">Stapel</h3>
-  <nav class="decks x" id="chips" aria-label="Stapel"></nav>
+  <hr class="rx">
+  <h3 class="sh lb rx">Stapel</h3>
+  <nav class="decks rx" id="chips" aria-label="Stapel"></nav>
   <div class="rbot">
-    <hr class="x">
-    <button class="rb x" id="auto" aria-pressed="false" title="Automatisch vorlesen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lb">Automatisch vorlesen</span></button>
-    <button class="rb x" id="shuffle" title="Neu mischen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="lb">Neu mischen</span></button>
+    <hr class="rx">
+    <button class="rb rx" id="auto" aria-pressed="false" title="Automatisch vorlesen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lb">Automatisch vorlesen</span></button>
+    <button class="rb rx" id="shuffle" title="Neu mischen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="lb">Neu mischen</span></button>
     <button class="rb" id="setBtn" aria-expanded="false" aria-controls="panel" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lb">Einstellungen</span></button>
   </div>
 </aside>
@@ -344,6 +344,53 @@ dialog input[type=range]{flex:1;accent-color:var(--ink);height:30px}
  .sound{justify-content:flex-start}.pill{flex:none}.pill .lg{display:inline}.pill .sm{display:none}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+<style>
+/* Liquid Glass */
+:root{--gl:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.075));--gl2:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.11));--glb:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.17));
+--gls:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.28)),inset 0 -1px 0 light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06)),0 10px 34px light-dark(rgba(20,20,40,.12),rgba(0,0,0,.45));
+--glf:blur(26px) saturate(185%)}
+.app{position:relative;z-index:0;min-height:100vh}
+.app::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 12% 18%,rgba(124,58,237,.38),transparent 70%),radial-gradient(34% 30% at 88% 26%,rgba(37,99,235,.32),transparent 70%),radial-gradient(40% 34% at 70% 92%,rgba(236,72,153,.28),transparent 70%),radial-gradient(30% 26% at 20% 85%,rgba(22,163,74,.2),transparent 70%);filter:blur(30px)}
+:root[data-look=weiss] .app::before,:root[data-look=kariert] .app::before,:root[data-look=liniert] .app::before{opacity:.55}
+.glass,.rail,.face,.rate button,.say,.done,.btn,.tl-scroll,.tl-card,.tl-zoom button,.tl-nav button,.tl-info,dialog#panel,.tog{-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--gls)}
+.rail{top:50%;bottom:auto;left:calc(10px + env(safe-area-inset-left));transform:translateY(-50%);width:56px;padding:7px;border-radius:30px;border:1px solid var(--glb);background:var(--gl);overflow:visible;gap:4px;transition:width .25s ease,border-radius .25s ease}
+.rail.open{top:10px;bottom:10px;transform:none;width:264px;border-radius:28px;padding:10px;overflow-y:auto;background:var(--gl2)}
+@media (max-width:899px){.rail.open{background:light-dark(rgba(255,255,255,.82),rgba(28,28,32,.72))}}
+.rail .rb,.rail .decks button{min-height:42px;padding:0 10px;border-radius:21px}
+.rail:not(.open) .rbot{margin-top:0}
+.rb[aria-pressed=true],.rail:not(.open) .rb[aria-pressed=true]{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 10px rgba(0,0,0,.18)}
+.rb:hover,.rail .decks button:hover{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.09))}
+.rail .decks button[aria-pressed=true]{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.rail hr{border-top-color:var(--glb);opacity:.6}
+.app .main{margin-left:calc(76px + env(safe-area-inset-left))}
+@media (min-width:900px){.app.wide .main{margin-left:calc(284px + env(safe-area-inset-left))}}
+.scrim{background:rgba(0,0,0,.2);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.face{background-color:var(--gl)!important;border:1px solid var(--glb)!important;border-radius:28px!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.face.back{background-color:var(--gl2)!important}
+@media (max-width:899px),(pointer:coarse){.face{-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf)}}
+.say{background:var(--gl2)!important;border:1px solid var(--glb)!important}
+.rate{background:none!important}
+.rate button{border:1px solid var(--glb)!important;border-radius:999px!important;min-height:54px}
+.rate .r1{background:rgba(220,38,38,.24)}.rate .r2{background:rgba(250,190,0,.26)}.rate .r3{background:rgba(22,163,74,.28)}
+.done,.tl-card{background:var(--gl)!important;border:1px solid var(--glb)!important;border-radius:28px}
+.btn{border:1px solid var(--glb)!important;border-radius:999px;background:var(--gl2)}
+.btn.main{background:rgba(22,163,74,.3)}
+.tl-scroll{background:var(--gl);border:1px solid var(--glb);border-radius:22px}
+.tl-zoom button,.tl-nav button{background:var(--gl2);border:1px solid var(--glb);border-radius:999px}
+.tl-info{border:1px solid var(--glb);border-radius:999px;background:rgba(250,190,0,.26)}
+.tl-info[aria-expanded=true]{background:rgba(22,163,74,.28)}
+.tl-memo{border:1px solid var(--glb);border-style:solid;background:var(--gl);border-radius:20px}
+.tl-memo textarea{background:var(--gl);border:1px solid var(--glb);border-radius:16px}
+.tl-clip{border-color:var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.track{background:var(--gl)!important;box-shadow:inset 0 0 0 1px var(--glb)}
+dialog#panel{background:light-dark(rgba(255,255,255,.75),rgba(30,30,34,.62))!important;border:1px solid var(--glb)!important;border-radius:30px!important}
+dialog#panel::backdrop{background:rgba(0,0,0,.18)}
+.tog{background:var(--gl);border:1px solid var(--glb)!important;border-radius:18px}
+.looks button{background:var(--gl);border-color:var(--glb);border-radius:16px}
+.seg{background:var(--gl);border-radius:999px}.seg button{border-radius:999px}
+#closeDlg{border-radius:999px;border-color:var(--glb)}
+#list .item{border-top-color:var(--glb)}
 </style>
 <script>
 {
